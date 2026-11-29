@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IDMT curves explained: relay time calculator and graph</title>
+<meta name="description" content="Understand IDMT overcurrent relay curves. Calculate operating time from plug setting and TMS, and see the curve on a log-log graph with relay grading."><link rel="canonical" href="https://simryb.com/lessons/idmt-curves"><link rel="stylesheet" href="../style.css">
+<style>.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.fm label{font-size:13px;color:var(--mut)}.fm input,.fm select{width:100%;padding:7px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit}
+.res{font-size:15px;margin-top:10px}.res b{font-size:19px}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid var(--bd);padding:6px 10px;text-align:left}svg text{fill:currentColor;font:11px system-ui}</style></head>
+<body data-root="../"><div id="hd"></div><main class="w"><p><small>Protection basics</small></p><h1>IDMT curves explained</h1>
+<p>An <b>IDMT</b> (inverse definite minimum time) overcurrent relay trips faster when the fault current is larger. A small overload gives it time to clear, while a heavy fault trips it quickly. This is how relays on the same feeder can be graded so that only the one nearest the fault operates.</p>
+<h2>The formula (IEC 60255)</h2><p><b>t = TMS × k / ((I / Is)<sup>α</sup> − 1)</b></p>
+<p><b>I</b> is the fault current, <b>Is</b> is the pickup current (set by the <b>plug setting</b>), and <b>TMS</b> is the time multiplier setting. The ratio I/Is is the <b>plug setting multiplier</b> (PSM). The curve type sets k and α:</p>
+<table><tr><th>Curve</th><th>k</th><th>α</th></tr><tr><td>Standard inverse (SI)</td><td>0.14</td><td>0.02</td></tr><tr><td>Very inverse (VI)</td><td>13.5</td><td>1</td></tr><tr><td>Extremely inverse (EI)</td><td>80</td><td>2</td></tr><tr><td>Long-time inverse (LTI)</td><td>120</td><td>1</td></tr></table>
+<h2>Calculator and graph</h2><p>Set Relay A, then move the fault current. Tick “Add relay B” to place an upstream relay on the same graph and check the grading margin.</p>
+<div class="try"><b>Relay A (downstream)</b><div class="fm" style="margin-top:8px">
+<div><label>Curve</label><select id="ca"><option value="NI">Standard inverse</option><option value="VI">Very inverse</option><option value="EI">Extremely inverse</option><option value="LTI">Long-time inverse</option></select></div>
+<div><label>CT primary (A)</label><input id="ct" type="number" value="100" min="1" step="1"></div>
+<div><label>CT secondary (A)</label><select id="in"><option>5</option><option>1</option></select></div>
+<div><label>Plug setting (%)</label><input id="ps" type="number" value="100" min="10" max="400" step="5"></div>
+<div><label>TMS</label><input id="tms" type="number" value="0.1" min="0.025" max="1.6" step="0.025"></div>
+<div><label>Fault current (A, primary)</label><input id="If" type="number" value="3000" min="50" max="50000" step="50"></div></div>
+<input id="sl" type="range" min="0" max="1000" value="593" style="width:100%;margin-top:10px" aria-label="Fault current">
+<div class="res" id="r"></div></div>
+<div class="try"><label><input type="checkbox" id="sb" checked> Add relay B (upstream)</label><div class="fm" style="margin-top:8px">
+<div><label>Curve</label><select id="cb"><option value="NI">Standard inverse</option><option value="VI">Very inverse</option><option value="EI">Extremely inverse</option><option value="LTI">Long-time inverse</option></select></div>
+<div><label>Pickup (A, primary)</label><input id="isb" type="number" value="200" min="1" step="5"></div>
+<div><label>TMS</label><input id="tmb" type="number" value="0.3" min="0.025" max="1.6" step="0.025"></div></div><div class="res" id="rb"></div></div>
+<figure class="fig"><svg id="g" viewBox="0 0 720 350" role="img" aria-label="IDMT relay time-current curves on a log-log graph"></svg><figcaption>Time-current curves (log-log). The dashed line is the fault current.</figcaption></figure>
+<h2>How to read it</h2><p>Curves further to the left trip at lower current, and curves lower down trip faster. For two relays in series, relay B (closer to the source) should stay above relay A at every fault current, with a gap of roughly 0.3 to 0.5 s, so relay A clears the fault first. If the curves touch or cross, both may trip together.</p>
+<p><small>Limits: this uses the IEC formula only. It ignores the instantaneous element, minimum operating time, CT saturation, and relay reset behaviour. Always check the relay manufacturer’s curve data and your utility’s grading rules before using real settings.</small></p>
+<a class="btn o" href="../lessons/what-is-a-ct.html">What is a CT?</a> <a class="btn o" href="../index.html">All lessons</a>
+</main><div id="ft"></div><script src="../site.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const K={NI:[.14,.02],VI:[13.5,1],EI:[80,2],LTI:[120,1]};
+const tm=(c,T,I,S)=>{const M=I/S;return M>1.0001?T*K[c][0]/(Math.pow(M,K[c][1])-1):Infinity};
+const fm=t=>t===Infinity?'no operation (below pickup)':t<10?t.toFixed(3)+' s':t.toFixed(1)+' s';
+const W=640,H=270,L=56,T0=14,X0=Math.log10(50),X1=Math.log10(50000);
+const px=I=>L+(Math.log10(I)-X0)/(X1-X0)*W,py=t=>T0+(2-Math.log10(t))/4*H;
+function path(c,tms,Is){let d='',a=Math.max(Is*1.0005,50);for(let i=0;i<=160;i++){const I=a*Math.pow(50000/a,i/160),t=tm(c,tms,I,Is);if(t===Infinity)continue;d+=(d?'L':'M')+px(I).toFixed(1)+' '+py(Math.min(Math.max(t,.003),500)).toFixed(1)}return d}
+function run(){const c=$('ca').value,ct=+$('ct').value,In=+$('in').value,ps=+$('ps').value,T=+$('tms').value,I=+$('If').value;
+const Is=ps/100*ct,tA=tm(c,T,I,Is),showB=$('sb').checked,Ib=+$('isb').value,Tb=+$('tmb').value,tB=showB?tm($('cb').value,Tb,I,Ib):null;
+$('r').innerHTML=`Pickup Is = ${ps}% × ${ct} A = <b>${Is.toFixed(0)} A</b> (relay sees ${(Is*In/ct).toFixed(2)} A) · Fault ${I} A gives relay current ${(I*In/ct).toFixed(2)} A · PSM = ${(I/Is).toFixed(2)}<br>Operating time A: <b>${fm(tA)}</b>`;
+let g='<defs><clipPath id="cp"><rect x="'+L+'" y="'+T0+'" width="'+W+'" height="'+H+'"/></clipPath></defs>';
+[50,100,200,500,1000,2000,5000,10000,20000,50000].forEach(v=>{g+=`<line x1="${px(v)}" y1="${T0}" x2="${px(v)}" y2="${T0+H}" stroke="var(--bd)"/>`;if([100,1000,10000,50000].includes(v))g+=`<text x="${px(v)}" y="${T0+H+16}" text-anchor="middle">${v>=1000?v/1000+' kA':v+' A'}</text>`});
+[.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100].forEach(v=>{g+=`<line x1="${L}" y1="${py(v)}" x2="${L+W}" y2="${py(v)}" stroke="var(--bd)"/>`;if([.01,.1,1,10,100].includes(v))g+=`<text x="${L-6}" y="${py(v)+4}" text-anchor="end">${v} s</text>`});
+g+=`<g clip-path="url(#cp)"><path d="${path(c,T,Is)}" fill="none" stroke="var(--b)" stroke-width="3"/>${showB?`<path d="${path($('cb').value,Tb,Ib)}" fill="none" stroke="var(--r)" stroke-width="3"/>`:''}</g>`;
+if(I>=50&&I<=50000){g+=`<line x1="${px(I)}" y1="${T0}" x2="${px(I)}" y2="${T0+H}" stroke="var(--fg)" stroke-dasharray="5 4"/>`;
+if(tA!==Infinity)g+=`<circle cx="${px(I)}" cy="${py(Math.min(Math.max(tA,.003),500))}" r="5" fill="var(--b)"/>`;if(showB&&tB!==Infinity)g+=`<circle cx="${px(I)}" cy="${py(Math.min(Math.max(tB,.003),500))}" r="5" fill="var(--r)"/>`}
+g+=`<text x="${L+8}" y="${T0+14}" style="fill:var(--b)">Relay A</text>${showB?`<text x="${L+70}" y="${T0+14}" style="fill:var(--r)">Relay B</text>`:''}<text x="${L+W/2}" y="${T0+H+34}" text-anchor="middle">Fault current (A, primary)</text>`;
+$('g').innerHTML=g;
+let m='';if(showB){const mg=tB-tA;let col='var(--grn,#16a34a)',msg;
+if(tA===Infinity)msg='Relay A does not pick up at this current.';else if(tB===Infinity){msg='Relay B does not pick up here, so it will not back up relay A.';col='var(--y)'}
+else if(mg<=0){msg=`Miscoordination: relay B (${fm(tB)}) is not slower than relay A. Both may trip.`;col='var(--r)'}else if(mg<.3){msg=`Tight margin of ${mg.toFixed(2)} s. Many utilities want about 0.3 s or more.`;col='#d97706'}else msg=`Good margin: relay B is ${mg.toFixed(2)} s slower than relay A.`;
+m=`Operating time B: <b>${fm(tB)}</b><br><span style="color:${col};font-weight:600">${msg}</span>`}
+$('rb').innerHTML=m}
+document.querySelectorAll('.try input,.try select').forEach(e=>e.id!=='sl'&&(e.oninput=run));
+$('sl').oninput=()=>{$('If').value=Math.round(50*Math.pow(1000,$('sl').value/1000));run()};
+$('If').addEventListener('input',()=>{$('sl').value=Math.round(1000*Math.log10(Math.max(50,$('If').value)/50)/3)});
+run();
+</script></body></html>
