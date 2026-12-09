@@ -1,23 +1,52 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What is a CT? How a current transformer works (interactive simulator)</title>
 <meta name="description" content="Learn how a current transformer (CT) works. Interactive CT simulator: change ratio, burden and secondary state to see saturation and why an open CT secondary is dangerous."><link rel="canonical" href="https://simryb.com/lessons/what-is-a-ct"><link rel="stylesheet" href="../style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>.sim{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:18px 0}.sim svg{width:100%;height:auto;display:block;color:var(--fg)}svg text{fill:currentColor;font:12px system-ui}
-.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:12px}.ctl label{font-size:13px;color:var(--mut);display:block}.ctl output{color:var(--fg);font-weight:700}.ctl input[type=range]{width:100%}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:12px}.ctl label,.ctl .lb{font-size:13px;color:var(--mut);display:block}.ctl output{color:var(--fg);font-weight:700}.ctl input[type=range]{width:100%}
 .ctl select{width:100%;padding:7px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit}
-.seg{display:flex;border:1px solid var(--bd);border-radius:9px;overflow:hidden}.seg button{flex:1;border:0;background:var(--bg);color:var(--fg);padding:8px 4px;font:inherit;cursor:pointer}.seg button.on{background:var(--b);color:#fff}.seg button[data-m=short].on{background:#16a34a}.seg button[data-m=open].on{background:var(--r)}
+.seg{display:flex;border:1px solid var(--bd);border-radius:9px;overflow:hidden}.seg button{flex:1;border:0;background:var(--bg);color:var(--fg);padding:8px 4px;font:inherit;cursor:pointer}.seg button.on{background:#2563eb;color:#fff}.seg button[data-m=short].on{background:#15803d}.seg button[data-m=open].on{background:#c0261b}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.kpi>div{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}.kpi small{color:var(--mut);display:block;font-size:12px}.kpi b{font-size:19px}
 .bar2{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:6px}.bar2 i{display:block;height:100%;width:0;background:#16a34a;transition:width .2s,background .2s}
 .msg{padding:10px 12px;border-radius:10px;font-weight:600;font-size:15px;margin-top:4px}.fl{stroke-dasharray:2 18;stroke-linecap:round;animation:mv 1.5s linear infinite}.fl2{stroke-dasharray:2 12;stroke-linecap:round;animation:mv 1.5s linear infinite}.wd{animation:mv 1.5s linear infinite}.bl{animation:bl .5s steps(2) infinite}
-@keyframes mv{to{stroke-dashoffset:-20}}@keyframes bl{50%{opacity:.15}}@media(prefers-reduced-motion:reduce){.fl,.fl2,.wd,.bl{animation:none}}</style></head>
-<body data-root="../"><div id="hd"></div><main class="w"><p><small>Protection basics</small></p><h1>What is a CT and how does it work?</h1>
-<p>Protection relays cannot sit on a 33 kV line carrying 600 A. A <b>current transformer (CT)</b> reproduces the line current as a small, safe, proportional current, usually 5 A or 1 A, that the relay can measure. The primary conductor passes through an iron core, and a secondary winding on that core feeds the relay.</p>
-<h2>CT simulator</h2><p>Change the settings and watch the core, the secondary current and the waveform. Try 2000 A on a 100/5 CT, then switch to the 800/5 ratio.</p>
+@keyframes mv{to{stroke-dashoffset:-20}}@keyframes bl{50%{opacity:.15}}@media(prefers-reduced-motion:reduce){.fl,.fl2,.wd,.bl,.bar2 i{animation:none;transition:none}}</style></head>
+<body data-root="../"><div id="hd"></div><main class="w"><p class="eyebrow">Lesson 1 · Measurement</p><h1>What is a CT and how does it work?</h1>
+<p class="lead">A protection relay cannot be connected to a 33 kV line carrying 600 A. A <b>current transformer (CT)</b> gives the relay a small, safe copy of the line current, usually 1 A or 5 A at the CT’s rated current, in the same proportion and phase.</p>
+<div class="box key"><span class="t">In short</span><ul><li>A CT is a ratio device: a 400/5 CT gives 5 A out for 400 A in.</li><li>It behaves as a <b>current source</b>. The primary sets the current; the secondary voltage rises to whatever is needed to push that current through the connected circuit.</li><li>It stays accurate only while that voltage is below the core’s <b>knee-point voltage</b>. Above it, the core saturates and the relay sees less current than really flows.</li></ul></div>
+<div class="box warn"><span class="t">⚠ Safety: never open a live CT secondary</span>If the secondary is opened while the primary carries current, the voltage across the open terminals can reach thousands of volts. Before disconnecting a relay or meter, short the CT secondary first using the test block or shorting links, following your site procedure.</div>
+
+<h2>How it works, in plain words</h2>
+<p>The primary conductor passes through an iron core. A secondary winding of many turns is wound on that core and connected to the relay. The core makes the two windings share the same magnetic flux, so their <b>ampere-turns</b> balance:</p>
+<p class="formula">N<sub>p</sub> × I<sub>p</sub> ≈ N<sub>s</sub> × I<sub>s</sub></p>
+<p>Most protection CTs have a single primary “turn” (the busbar or cable just passes through the core). A 400/5 CT therefore has about 80 secondary turns, and the secondary current is the primary current divided by 80.</p>
+<p>The core only needs a tiny <b>magnetising current</b> to work. Almost all the primary ampere-turns are matched by the secondary, which is why the secondary current is fixed by the primary current and not by the relay. That one fact explains both the danger of an open secondary and why CTs saturate.</p>
+
+<h2>How an expert thinks about a CT</h2>
+<p>An experienced protection engineer does not ask “what is the ratio?” first. They ask: <b>“At the worst fault, what voltage must this CT produce, and can it?”</b></p>
+<ol>
+<li><b>Required voltage.</b> The secondary current flows through the whole secondary loop: the CT’s own winding resistance (R<sub>ct</sub>), the leads out and back (R<sub>L</sub>), and the relay (R<sub>relay</sub>). The voltage the core must produce is roughly <span class="eq">V = I<sub>s</sub> × (R<sub>ct</sub> + R<sub>L</sub> + R<sub>relay</sub>)</span>.</li>
+<li><b>Available voltage.</b> The CT’s knee-point voltage V<sub>k</sub> (from the manufacturer or a test) is about where the core stops following. Keep the required voltage comfortably below it.</li>
+<li><b>Transient margin.</b> A real fault current often starts with a DC offset, which pushes the core towards saturation far harder than the steady AC value suggests. Remanent flux left from an earlier fault makes this worse. So the steady-state check alone is not enough; relay manufacturers state the margin their relay needs.</li>
+</ol>
+
+<h2>Worked example</h2>
+<p>A 400/5 CT feeds an overcurrent relay 50 m away. The maximum fault current is 8000 A. The knee-point voltage is 80 V.</p>
+<ol class="steps">
+<li><b>Secondary current at the fault:</b> <span class="eq">8000 × 5 / 400 = 100 A</span>. That is 20 times the 5 A rating, which is normal during a fault.</li>
+<li><b>Lead resistance:</b> for an earth fault the current goes out and back, so count both leads: 2 × 50 m = 100 m of 2.5 mm² copper. <span class="eq">100 × 0.0172 / 2.5 ≈ 0.69 Ω</span>.</li>
+<li><b>Total loop resistance:</b> assume R<sub>ct</sub> = 0.3 Ω and R<sub>relay</sub> = 0.1 Ω. <span class="eq">0.3 + 0.69 + 0.1 ≈ 1.1 Ω</span>.</li>
+<li><b>Required voltage:</b> <span class="eq">100 A × 1.1 Ω ≈ 110 V</span>. That is above the 80 V knee point, so the CT <b>will saturate</b> even before any DC offset, and the relay will under-measure the fault.</li>
+<li><b>Fixes an expert would weigh:</b> thicker or shorter leads, a CT with a higher knee point, a larger ratio, or a 1 A secondary. With a 400/1 CT the fault gives 20 A instead of 100 A, so the same 0.69 Ω of leads needs only about 14 V. (A 1 A CT has more turns, so its own R<sub>ct</sub> is higher; check its data.)</li>
+</ol>
+<p>The resistance values here are typical figures chosen for the example. Use the real CT test data, cable size and relay burden for a real check.</p>
+
+<h2>CT simulator</h2><p>Reproduce the worked example at a smaller scale: 2000 A on a 100/5 CT also gives 100 A of secondary current. Set the resistance to 1.1 Ω and the knee point to 80 V, and watch the core saturate. Then try a larger ratio, a 1 A secondary, or a higher knee point. Then try <b>Shorted</b> and <b>Open</b>.</p>
 <div class="sim">
 <div class="ctl">
-<div><label>Primary current: <output id="ipv"></output></label><input id="ip" type="range" min="0" max="2000" step="50" value="600" aria-label="Primary current"></div>
-<div><label>CT ratio (secondary 5 A)</label><select id="ra"><option value="100">100/5 A</option><option value="200">200/5 A</option><option value="400">400/5 A</option><option value="800">800/5 A</option></select></div>
-<div><label>Burden (relay + leads): <output id="rsv"></output></label><input id="rs" type="range" min="0.1" max="5" step="0.1" value="0.5" aria-label="Burden in ohms"></div>
-<div><label>Knee-point voltage</label><select id="vk"><option value="20">20 V</option><option value="40" selected>40 V</option><option value="80">80 V</option><option value="150">150 V</option></select></div>
-<div style="grid-column:1/-1"><label>Secondary circuit</label><div class="seg" id="sg"><button data-m="conn" class="on">Connected</button><button data-m="short">Shorted</button><button data-m="open">Open</button></div></div></div>
+<div><label for="ip">Primary current: <output id="ipv"></output></label><input id="ip" type="range" min="0" max="2000" step="50" value="600"></div>
+<div><label for="ra">CT ratio</label><select id="ra"><option value="100">100</option><option value="200">200</option><option value="400">400</option><option value="800">800</option></select></div>
+<div><label for="sec">Rated secondary</label><select id="sec"><option value="5">5 A</option><option value="1">1 A</option></select></div>
+<div><label for="rs">Total secondary resistance (CT + leads + relay): <output id="rsv"></output></label><input id="rs" type="range" min="0.1" max="10" step="0.1" value="0.5"></div>
+<div><label for="vk">Knee-point voltage</label><select id="vk"><option value="20">20 V</option><option value="40" selected>40 V</option><option value="80">80 V</option><option value="150">150 V</option></select></div>
+<div style="grid-column:1/-1"><span class="lb" id="sgl">Secondary circuit</span><div class="seg" id="sg" role="group" aria-labelledby="sgl"><button data-m="conn" class="on" aria-pressed="true">Connected</button><button data-m="short" aria-pressed="false">Shorted</button><button data-m="open" aria-pressed="false">Open</button></div></div></div>
 <svg viewBox="0 0 720 270" role="img" aria-label="CT with primary conductor through an iron core, secondary winding and relay"><defs/>
 <text x="330" y="30" text-anchor="middle" style="fill:var(--mut)">Iron core + secondary winding</text>
 <ellipse id="core" cx="330" cy="110" rx="34" ry="66" fill="none" stroke="var(--mut)" stroke-width="20"/><ellipse class="wd" id="wd" cx="330" cy="110" rx="34" ry="66" fill="none" stroke="var(--b)" stroke-width="20" stroke-dasharray="5 8" opacity=".9"/>
@@ -31,46 +60,62 @@
 <g fill="var(--bg)" stroke="var(--fg)" stroke-width="2"><circle cx="450" cy="206" r="4"/><circle cx="450" cy="236" r="4"/><circle cx="500" cy="206" r="4"/><circle cx="500" cy="236" r="4"/></g>
 <rect x="520" y="188" width="176" height="66" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/><text x="608" y="210" text-anchor="middle" style="font-weight:700">Relay + leads</text><text id="tb" x="608" y="238" text-anchor="middle"></text>
 <text id="ts" x="380" y="158" style="fill:var(--b);font-weight:700;font-size:15px"></text></svg>
-<div class="kpi"><div><small>Ideal secondary current</small><b id="k1"></b></div><div><small>Actual secondary current</small><b id="k2"></b></div><div><small>Voltage the core must supply</small><b id="k3"></b></div><div><small>Core status</small><b id="k4"></b><div class="bar2"><i id="bar"></i></div></div></div>
-<div class="msg" id="msg"></div>
+<div class="kpi"><div><small>Ideal secondary current</small><b id="k1"></b></div><div><small>Actual secondary current (RMS)</small><b id="k2"></b></div><div><small>Voltage the core must supply</small><b id="k3"></b></div><div><small>Core status</small><b id="k4"></b><div class="bar2"><i id="bar"></i></div></div></div>
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
 <svg id="sc" viewBox="0 0 720 170" role="img" aria-label="Secondary current waveform" style="margin-top:12px"><rect x="40" y="15" width="670" height="140" fill="none" stroke="var(--bd)"/><line x1="40" y1="85" x2="710" y2="85" stroke="var(--bd)"/><text id="sl" x="44" y="12" style="fill:var(--mut)"></text><g id="sw"></g><line id="cur" x1="40" y1="15" x2="40" y2="155" stroke="var(--fg)" opacity=".5" stroke-dasharray="3 3"/></svg>
 </div>
 <h2>What you are seeing</h2>
-<p><b>Ratio:</b> A 100/5 CT gives 5 A for 100 A, so the secondary current is the primary current divided by 20. A larger ratio gives a smaller secondary current for the same line current.</p>
-<p><b>Burden and knee point:</b> The secondary current drives the relay and leads, which behave like a resistance (the burden). The voltage the core must supply is roughly secondary current × burden. Above the knee-point voltage the core saturates, so the secondary waveform collapses and the relay can under-measure a large fault.</p>
-<p><b>Shorted secondary:</b> With the secondary shorted, the voltage is close to zero. This is the safe way to disconnect a relay from a live CT, following your site procedure.</p>
-<p><b>Open secondary:</b> A CT acts as a current source. If its secondary is opened while the primary carries current, the core saturates hard and very high voltage spikes appear across the open terminals, which can injure people and damage insulation. Never open a live CT secondary.</p>
-<p><small>Simplified model: 50 Hz, resistive burden, no remanent flux or DC offset. Real CT selection follows IEC 61869-2 accuracy classes and the manufacturer’s data.</small></p>
-<a class="btn" href="idmt-curves.html">Next: IDMT curves</a> <a class="btn o" href="../index.html">All lessons</a>
+<p><b>Ratio:</b> a 100/5 CT gives 5 A for 100 A, so the secondary current is the primary current divided by 20. A larger ratio gives a smaller secondary current for the same line current, and so a lower voltage across the same resistance.</p>
+<p><b>Saturation:</b> when the required voltage passes the knee point, the core cannot follow for the whole cycle. The secondary current collapses for part of each half-cycle (the gaps in the blue waveform), so its RMS value falls below the ideal. A relay can then trip late or not at all.</p>
+<p><b>Shorted secondary:</b> the voltage is close to zero and the CT is safe. This is the state to put a CT in before you disconnect a relay.</p>
+<p><b>Open secondary:</b> with no path for the secondary current, nothing balances the primary ampere-turns. All of them magnetise the core, which saturates hard twice each cycle. Each time the flux swings it induces a very high, narrow voltage peak across the open terminals. That can injure people and break down insulation.</p>
+
+<h2>Common mistakes</h2>
+<ul>
+<li><b>Opening a live CT circuit</b> to remove a relay or meter. Short it first.</li>
+<li><b>Trusting the VA rating alone.</b> A VA rating describes accuracy at rated current. Protection performance at 20 times rated current depends on the knee point and the total loop resistance.</li>
+<li><b>Forgetting the lead resistance.</b> On a 5 A circuit, long thin leads are often the biggest part of the burden.</li>
+<li><b>Earthing the secondary in more than one place.</b> A CT secondary circuit should normally be earthed at one point only. Two earths let stray currents flow and give false readings.</li>
+<li><b>Mixing up polarity marks</b> (P1/P2 and S1/S2). Plain overcurrent may still work, but directional and differential protection will not.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<details><summary>1. A 600/5 CT carries 1200 A on its primary. What current reaches the relay?</summary><p>10 A. The ratio is 120 to 1, and 1200 / 120 = 10 A.</p></details>
+<details><summary>2. Why is opening a CT secondary dangerous, while opening a VT (voltage transformer) secondary is not?</summary><p>A CT is a current source: it forces its current through whatever is connected, so an open circuit drives the voltage up. A VT is a voltage source: an open circuit just means no current. The dangerous case for a VT is the opposite, a short circuit.</p></details>
+<details><summary>3. A relay under-measures a large fault. What three things would you check first?</summary><p>The total secondary loop resistance (CT winding, leads and relay), the CT’s knee-point voltage, and the CT ratio. Then consider DC offset and remanent flux, which make saturation worse than the steady-state check shows.</p></details>
+
+<div class="box tip"><span class="t">Limits of this model</span>50 Hz sine wave, purely resistive burden, a sharp knee instead of a real magnetising curve, and no remanent flux or DC offset. Real CT selection follows IEC 61869-2 accuracy classes, the CT manufacturer’s data and the relay manufacturer’s CT requirements.</div>
+<div class="nextprev"><a class="btn" href="idmt-curves.html">Next: IDMT curves and grading →</a><a class="btn o" href="../index.html">All lessons</a></div>
 </main><div id="ft"></div><script src="../site.js"></script>
 <script>
-const $=i=>document.getElementById(i);let mode='conn';
+const $=i=>document.getElementById(i);let mode='conn';const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function wave(Ipk,R,Vk){const N=200,w=2*Math.PI*50,dt=.02/N,ls=Math.SQRT2*Vk/w;let lam=Math.max(-ls,-R*Ipk/w),a=[],b=[];
 for(let c=0;c<5;c++)for(let k=0;k<N;k++){const id=Ipk*Math.sin(w*k*dt);let ia=id;const nl=lam+R*id*dt;if(Math.abs(nl)>ls){lam=Math.sign(nl)*ls;ia=0}else lam=nl;if(c>=3){a.push(id);b.push(ia)}}return[a,b]}
 const X=i=>40+i/399*670;
-function upd(){const prim=+$('ra').value,ip=+$('ip').value,Rb=+$('rs').value,Vk=+$('vk').value,open=mode==='open',Rt=mode==='short'?.02:Rb;
+function upd(){const prim=+$('ra').value,sec=+$('sec').value,ip=+$('ip').value,Rb=+$('rs').value,Vk=+$('vk').value,open=mode==='open',Rt=mode==='short'?.02:Rb;
+[...$('ra').options].forEach(o=>o.textContent=o.value+'/'+sec+' A');
 $('ipv').textContent=ip+' A';$('rsv').textContent=Rb.toFixed(1)+' Ω';
-const Ii=ip*5/prim,Vn=Ii*Rt,pct=Vn/Vk*100,[a,b]=wave(Ii*Math.SQRT2,Rt,Vk);
-const rms=open?0:Math.sqrt(b.reduce((s,v)=>s+v*v,0)/b.length);
+const Ii=ip*sec/prim,Vn=Ii*Rt,pct=Vn/Vk*100,[a,b]=wave(Ii*Math.SQRT2,Rt,Vk);
+const rms=open?0:Math.sqrt(b.reduce((s,v)=>s+v*v,0)/b.length),dp=Ii<10?2:1;
 let st,col,msg,mc;
-if(open){st='DANGER';col='var(--r)';msg='Open secondary: the core is driven into saturation and the terminals can reach thousands of volts. Never open a live CT secondary.';mc='rgba(217,45,32,.18)'}
-else if(pct>=100){st='Saturated';col='var(--r)';msg='The core saturates: the secondary current is distorted ('+Math.round(100-rms/Ii*100)+'% less than ideal), so a relay may under-measure this fault. Lower the burden or use a larger ratio.';mc='rgba(217,45,32,.18)'}
-else if(pct>=70){st='Near limit';col='#d97706';msg='Close to saturation. A little more current or burden will distort the waveform.';mc='rgba(234,179,8,.22)'}
-else{st=mode==='short'?'Safe (shorted)':'Healthy';col='#16a34a';msg=mode==='short'?'Shorted secondary: voltage is almost zero, which is the safe state for working on the relay.':'The CT reproduces the primary current accurately.';mc='rgba(22,163,74,.15)'}
-$('k1').textContent=Ii.toFixed(1)+' A';$('k2').textContent=open?'0 A':rms.toFixed(1)+' A';$('k3').textContent=open?'kV spikes':Vn.toFixed(1)+' V';$('k4').textContent=st;
+if(open){st='DANGER';col='var(--r)';msg='Open secondary: the core is driven into saturation and the terminals can reach thousands of volts. Never open a live CT secondary.';mc='var(--warn-bg)'}
+else if(pct>=100){st='Saturated';col='var(--r)';msg='The core saturates: the secondary current is distorted ('+Math.round(100-rms/Ii*100)+'% less than ideal), so a relay may under-measure this fault. Lower the loop resistance, use a larger ratio or a 1 A secondary, or choose a CT with a higher knee point.';mc='var(--warn-bg)'}
+else if(pct>=70){st='Near limit';col='#d97706';msg='Close to saturation. A little more current or resistance, or a DC offset in a real fault, will distort the waveform.';mc='var(--tip-bg)'}
+else{st=mode==='short'?'Safe (shorted)':'Healthy';col='#16a34a';msg=mode==='short'?'Shorted secondary: voltage is almost zero, which is the safe state for working on the relay.':'The CT reproduces the primary current accurately.';mc='var(--ok-bg)'}
+$('k1').textContent=Ii.toFixed(dp)+' A';$('k2').textContent=open?'0 A':rms.toFixed(dp)+' A';$('k3').textContent=open?'kV spikes':Vn.toFixed(1)+' V';$('k4').textContent=st;
 $('bar').style.width=Math.min(100,pct)+'%';$('bar').style.background=col;$('msg').textContent=msg;$('msg').style.background=mc;
 ['core','core2'].forEach(i=>$(i).setAttribute('stroke',open||pct>=100?'var(--r)':pct>=70?'#d97706':'var(--mut)'));
-$('tp').textContent='Primary '+ip+' A';$('ts').textContent=open?'Is = 0 A':'Is = '+rms.toFixed(1)+' A';$('tb').textContent=mode==='short'?'bypassed by short link':open?'circuit open':'R = '+Rb.toFixed(1)+' Ω  ·  '+Vn.toFixed(1)+' V';
+$('tp').textContent='Primary '+ip+' A';$('ts').textContent=open?'Is = 0 A':'Is = '+rms.toFixed(dp)+' A';$('tb').textContent=mode==='short'?'bypassed by short link':open?'circuit open':'R = '+Rb.toFixed(1)+' Ω  ·  '+Vn.toFixed(1)+' V';
 $('gc').style.display=mode==='conn'?'':'none';$('gj').style.display=mode==='short'?'':'none';$('gs').style.display=open?'':'none';
 const sp=(d,on)=>x=>{x.style.animationDuration=d.toFixed(2)+'s';x.style.opacity=on?1:0};
-sp(2.2/(.15+ip/1000),ip>0)($('pf'));const sd=Math.min(8,Math.max(.25,2.2/(.2+rms/15)));[$('sf'),$('wd'),$('wd2')].forEach(x=>{x.style.animationDuration=sd.toFixed(2)+'s'});$('sf').style.opacity=rms>0?1:0;
-let ym,pa,pb;const Y=v=>85-v/ym*65,P=arr=>arr.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+sp(2.2/(.15+ip/1000),ip>0)($('pf'));const sd=Math.min(8,Math.max(.25,2.2/(.2+rms*5/sec/15)));[$('sf'),$('wd'),$('wd2')].forEach(x=>{x.style.animationDuration=sd.toFixed(2)+'s'});$('sf').style.opacity=rms>0?1:0;
+let ym;const Y=v=>85-v/ym*65,P=arr=>arr.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
 if(open){ym=1;const w=2*Math.PI*50,sp2=a.map((_,i)=>{const t=i*.0001;return Math.sign(Math.cos(w*t))/Math.cosh(6*Math.sin(w*t))**2*.95});
-$('sl').textContent='Secondary voltage across the open terminals (not to scale)';$('sw').innerHTML='<path d="'+P(sp2)+'" fill="none" stroke="var(--r)" stroke-width="2.5"/>'}
-else{ym=Math.max(...a.map(Math.abs),1)*1.15;$('sl').textContent='Secondary current (A): dashed = ideal, solid = actual';
+$('sl').textContent='Secondary voltage across the open terminals (shape only, not to scale)';$('sw').innerHTML='<path d="'+P(sp2)+'" fill="none" stroke="var(--r)" stroke-width="2.5"/>'}
+else{ym=Math.max(...a.map(Math.abs),1e-6)*1.15;$('sl').textContent='Secondary current (A): dashed = ideal, solid = actual';
 $('sw').innerHTML='<path d="'+P(a)+'" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/><path d="'+P(b)+'" fill="none" stroke="var(--b)" stroke-width="3"/>'}}
 document.querySelectorAll('.ctl input,.ctl select').forEach(e=>e.oninput=upd);
-document.querySelectorAll('#sg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#sg button').forEach(x=>x.classList.toggle('on',x===b));upd()});
-function loop(t){const x=40+((t/5000)%1)*670;$('cur').setAttribute('x1',x);$('cur').setAttribute('x2',x);requestAnimationFrame(loop)}
+document.querySelectorAll('#sg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#sg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});upd()});
+function loop(t){const x=RM.matches?40:40+((t/5000)%1)*670;$('cur').setAttribute('x1',x);$('cur').setAttribute('x2',x);$('cur').style.display=RM.matches?'none':'';requestAnimationFrame(loop)}
 upd();requestAnimationFrame(loop);
 </script></body></html>
