@@ -11,7 +11,7 @@
 <body data-root="../"><div id="hd"></div><main class="w"><p class="eyebrow">Lesson 1 · Measurement</p><h1>What is a CT and how does it work?</h1>
 <p class="lead">A protection relay cannot be connected to a 33 kV line carrying 600 A. A <b>current transformer (CT)</b> gives the relay a small, safe copy of the line current, usually 1 A or 5 A at the CT’s rated current, in the same proportion and phase.</p>
 <div class="box key"><span class="t">In short</span><ul><li>A CT is a ratio device: a 400/5 CT gives 5 A out for 400 A in.</li><li>It behaves as a <b>current source</b>. The primary sets the current; the secondary voltage rises to whatever is needed to push that current through the connected circuit.</li><li>It stays accurate only while that voltage is below the core’s <b>knee-point voltage</b>. Above it, the core saturates and the relay sees less current than really flows.</li></ul></div>
-<div class="box warn"><span class="t">⚠ Safety: never open a live CT secondary</span>If the secondary is opened while the primary carries current, the voltage across the open terminals can reach thousands of volts. Before disconnecting a relay or meter, short the CT secondary first using the test block or shorting links, following your site procedure.</div>
+<div class="box warn"><span class="t">⚠ Safety: never open a live CT secondary</span>If the secondary is opened while the primary carries current, the voltage across the open terminals can reach thousands of volts. Before disconnecting a relay or meter, short the CT secondary first using the test block or shorting links.</div>
 
 <h2>How it works, in plain words</h2>
 <p>The primary conductor passes through an iron core. A secondary winding of many turns is wound on that core and connected to the relay. The core makes the two windings share the same magnetic flux, so their <b>ampere-turns</b> balance:</p>
@@ -36,7 +36,6 @@
 <li><b>Required voltage:</b> <span class="eq">100 A × 1.1 Ω ≈ 110 V</span>. That is above the 80 V knee point, so the CT <b>will saturate</b> even before any DC offset, and the relay will under-measure the fault.</li>
 <li><b>Fixes an expert would weigh:</b> thicker or shorter leads, a CT with a higher knee point, a larger ratio, or a 1 A secondary. With a 400/1 CT the fault gives 20 A instead of 100 A, so the same 0.69 Ω of leads needs only about 14 V. (A 1 A CT has more turns, so its own R<sub>ct</sub> is higher; check its data.)</li>
 </ol>
-<p>The resistance values here are typical figures chosen for the example. Use the real CT test data, cable size and relay burden for a real check.</p>
 
 <h2>CT simulator</h2><p>Reproduce the worked example at a smaller scale: 2000 A on a 100/5 CT also gives 100 A of secondary current. Set the resistance to 1.1 Ω and the knee point to 80 V, and watch the core saturate. Then try a larger ratio, a 1 A secondary, or a higher knee point. Then try <b>Shorted</b> and <b>Open</b>.</p>
 <div class="sim">
@@ -84,8 +83,8 @@
 <details><summary>2. Why is opening a CT secondary dangerous, while opening a VT (voltage transformer) secondary is not?</summary><p>A CT is a current source: it forces its current through whatever is connected, so an open circuit drives the voltage up. A VT is a voltage source: an open circuit just means no current. The dangerous case for a VT is the opposite, a short circuit.</p></details>
 <details><summary>3. A relay under-measures a large fault. What three things would you check first?</summary><p>The total secondary loop resistance (CT winding, leads and relay), the CT’s knee-point voltage, and the CT ratio. Then consider DC offset and remanent flux, which make saturation worse than the steady-state check shows.</p></details>
 
-<div class="box tip"><span class="t">Limits of this model</span>50 Hz sine wave, purely resistive burden, a sharp knee instead of a real magnetising curve, and no remanent flux or DC offset. Real CT selection follows IEC 61869-2 accuracy classes, the CT manufacturer’s data and the relay manufacturer’s CT requirements.</div>
-<div class="nextprev"><a class="btn" href="idmt-curves.html">Next: IDMT curves and grading →</a><a class="btn o" href="../index.html">All lessons</a></div>
+<div class="box tip"><span class="t">Limits of this model</span>50 Hz sine wave, purely resistive burden, a sharp knee instead of a real magnetising curve, and no remanent flux or DC offset.</div>
+<div class="nextprev"><a class="btn" href="what-is-a-vt.html">Next: What is a VT? →</a><a class="btn o" href="../index.html">All lessons</a></div>
 </main><div id="ft"></div><script src="../site.js"></script>
 <script>
 const $=i=>document.getElementById(i);let mode='conn';const RM=matchMedia('(prefers-reduced-motion: reduce)');

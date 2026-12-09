@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What is a VT? How a voltage transformer works (interactive phasors)</title>
+<meta name="description" content="Learn how a voltage transformer (VT) feeds protection relays: ratio, star and broken-delta connections, earth faults on earthed and isolated systems, VT fuse failure, and why a VT secondary must never be shorted."><link rel="canonical" href="https://simryb.com/lessons/what-is-a-vt"><link rel="stylesheet" href="../style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>.sim{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:18px 0}.sim svg{width:100%;height:auto;display:block;color:var(--fg)}svg text{fill:currentColor;font:13px system-ui}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}.ctl label,.ctl .lb{font-size:13px;color:var(--mut);display:block}
+.ctl select{width:100%;padding:7px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--bd);border-radius:9px;overflow:hidden}.seg button{flex:1 1 140px;border:0;border-right:1px solid var(--bd);background:var(--bg);color:var(--fg);padding:8px 6px;font:inherit;font-size:15px;cursor:pointer}.seg button:last-child{border-right:0}.seg button.on{background:#2563eb;color:#fff}
+.vg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:640px){.vg{grid-template-columns:1fr}}
+.ph{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:6px}
+.vt{width:100%;border-collapse:collapse;font-size:15px;margin:0}.vt td,.vt th{border:1px solid var(--bd);padding:6px 8px;text-align:right}.vt td:first-child,.vt th:first-child{text-align:left}.vt th{background:var(--bg)}
+.pr{font-weight:800}.pr.r{color:#d92d20}.pr.y{color:#ca8a04}.pr.b{color:#2563eb}
+@media(prefers-color-scheme:dark){.pr.r{color:#f0645a}.pr.y{color:#eab308}.pr.b{color:#5b8ff5}}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 0}.kpi>div{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}.kpi small{color:var(--mut);display:block;font-size:12px}.kpi b{font-size:19px}
+.msg{padding:10px 12px;border-radius:10px;font-weight:600;font-size:15px;margin-top:12px}
+.vec{transition:all .35s ease}@media(prefers-reduced-motion:reduce){.vec{transition:none}}</style></head>
+<body data-root="../"><div id="hd"></div><main class="w"><p class="eyebrow">Lesson 2 · Measurement</p><h1>What is a VT and how does it work?</h1>
+<p class="lead">A relay cannot be wired straight to a 33 kV busbar. A <b>voltage transformer (VT)</b>, also called a potential transformer (PT), gives it a small, safe copy of the system voltage: usually <b>110 V</b> between phases (63.5 V phase to earth) in IEC countries, or 120 V in North America.</p>
+<div class="box key"><span class="t">In short</span><ul><li>A VT is a ratio device: a 33 kV / 110 V VT divides every voltage by 300.</li><li>It behaves as a <b>voltage source</b>, the opposite of a CT. An open secondary is harmless; a <b>short circuit</b> on the secondary is the dangerous fault, so VT secondaries are protected by fuses or miniature circuit breakers.</li><li>Distance, directional, under/overvoltage and synchronising functions all depend on it. If the VT voltage is lost, those functions can trip wrongly, so relays supervise it.</li></ul></div>
+<div class="box warn"><span class="t">⚠ Safety: never short a VT secondary, and beware of back-feeding</span><ul><li>A short on the secondary draws a very large current from the VT and can destroy it or start a fire. Keep the secondary fuses or MCBs in place.</li><li>A VT works in both directions. Voltage injected into the secondary while it is still connected appears at full system voltage on the primary. Before injecting a test voltage, remove the secondary fuses or open the links that connect the VT to the circuit under test.</li></ul></div>
+
+<h2>How it works, in plain words</h2>
+<p>An inductive VT is a small, very accurate transformer. The primary winding is connected between a phase and earth (or between two phases), and the secondary winding feeds the relays and meters. The voltage ratio equals the turns ratio:</p>
+<p class="formula">V<sub>s</sub> = V<sub>p</sub> × N<sub>s</sub> / N<sub>p</sub></p>
+<p>Unlike a power transformer, a VT is designed for <b>accuracy</b>, not power. Its rated burden is only tens of volt-amperes. As long as the connected burden stays within that rating, the secondary is a faithful, scaled copy of the primary voltage in size and phase angle.</p>
+<p>The relay draws only a small current from it, so the VT behaves like a stiff voltage source. That is why an open secondary is harmless and a short circuit is not: with nothing but the wiring to limit it, the short-circuit current is many times the rated current.</p>
+<h3>Types you will meet</h3>
+<ul><li><b>Inductive (electromagnetic) VT:</b> a wound transformer. Common on distribution and sub-transmission systems.</li>
+<li><b>Capacitor voltage transformer (CVT):</b> a capacitor divider steps the voltage down first, then a small transformer finishes the job. It is cheaper at transmission voltages, usually above about 100 kV. Its output can contain transient errors for a short time after a sudden voltage collapse, which matters for very fast distance protection.</li></ul>
+
+<h2>Star and broken-delta connections</h2>
+<p>A three-phase VT usually has two secondary windings per phase:</p>
+<ul><li><b>Star (wye) winding, 110/√3 V per phase:</b> its neutral is earthed, so it reproduces each phase-to-earth voltage (63.5 V) and every phase-to-phase voltage (110 V). Relays and meters use this one.</li>
+<li><b>Broken-delta (open-delta) winding, 110/3 V per phase:</b> the three windings are connected in series with one corner left open. The voltage across that corner is the sum of the three phase voltages, the <b>residual voltage 3V<sub>0</sub></b>. On a healthy, balanced system it is close to zero. An earth fault makes it appear, which is how earth faults are detected on systems where the earth-fault current is too small to measure.</li></ul>
+<p>The 110/3 V rating is chosen so that a full earth fault on an isolated-neutral system gives exactly 110 V across the open corner, as the worked example shows.</p>
+
+<h2>How an expert thinks about a VT</h2>
+<p>An experienced engineer asks three questions about any VT circuit:</p>
+<ol>
+<li><b>Can I trust the voltage right now?</b> A blown secondary fuse makes a healthy phase look like zero volts. To a distance relay, zero volts with load current looks like a close-in fault. Relays therefore run <b>VT supervision</b> (fuse-failure logic): residual or negative-sequence voltage <i>without</i> a matching residual or negative-sequence current means the VT circuit has failed, not the power system, and the voltage-dependent functions are blocked.</li>
+<li><b>What will the voltages do during an earth fault?</b> That depends on how the system neutral is earthed. On a solidly earthed system the faulted phase collapses and the other two stay close to normal. On an isolated or resonant-earthed system the faulted phase drops to earth potential and the healthy phases rise to full line voltage, √3 times normal.</li>
+<li><b>Is the VT rated for that?</b> The <b>rated voltage factor</b> says how far above rated voltage the VT can run, and for how long. A factor of 1.2 continuous applies to every VT. Solidly earthed systems usually need 1.5 for 30 s; isolated or resonant-earthed systems need 1.9, often for 8 hours, because an earth fault may be left on while it is found.</li>
+</ol>
+<p>Accuracy class matters too. Metering VTs use classes such as 0.2 and 0.5 (percentage voltage error at rated voltage). Protection VTs use <b>3P</b> or <b>6P</b>, which must hold their accuracy from 5% of rated voltage up to the rated voltage factor, because protection must keep working when voltage collapses during a fault.</p>
+
+<h2>Worked example</h2>
+<p>A 33 kV system with an isolated neutral has a VT with ratio <b>33 000/√3 : 110/√3 : 110/3 V</b> (primary : star winding : broken-delta winding). An earth fault occurs on the R phase.</p>
+<ol class="steps">
+<li><b>Ratio:</b> <span class="eq">(33 000/√3) / (110/√3) = 300</span>. Normal phase-to-earth: <span class="eq">19.05 kV / 300 = 63.5 V</span>. Phase-to-phase: <span class="eq">33 kV / 300 = 110 V</span>.</li>
+<li><b>Faulted phase:</b> R is connected to earth, so R phase-to-earth falls to <span class="eq">0 V</span>.</li>
+<li><b>Healthy phases:</b> on an isolated system, earth is now at the R corner of the voltage triangle. Y and B to earth become the full line voltage: <span class="eq">33 kV / 300 = 110 V</span> on the star winding, √3 times normal.</li>
+<li><b>Line voltages:</b> R-Y, Y-B and B-R stay at 110 V. The voltage triangle has only shifted, which is why an isolated system can keep supplying load with one earth fault on it.</li>
+<li><b>Residual voltage:</b> <span class="eq">3V<sub>0</sub> = 3 × 19.05 kV = 57.2 kV</span> primary. The broken-delta ratio is <span class="eq">(33 000/√3) / (110/3) ≈ 519.6</span>, so the open corner reads <span class="eq">57 158 / 519.6 ≈ 110 V</span>.</li>
+<li><b>Rating check:</b> the Y and B primary windings now carry √3 times their rated voltage for as long as the fault stays. This VT needs a rated voltage factor of 1.9, with a time rating long enough to find and clear the fault.</li>
+</ol>
+
+<h2>VT phasor simulator</h2><p>Pick a system voltage and a scenario. The arrows are the secondary phase-to-earth voltages; the dashed triangle joins their tips, so its sides are the phase-to-phase voltages. Compare the two earth-fault cases, then try the blown fuse and check what the broken delta says.</p>
+<div class="sim">
+<div class="ctl">
+<div><label for="sv">System voltage and VT ratio</label><select id="sv"><option value="11">11 kV · 11 000/√3 : 110/√3 : 110/3 V</option><option value="33" selected>33 kV · 33 000/√3 : 110/√3 : 110/3 V</option><option value="132">132 kV · 132 000/√3 : 110/√3 : 110/3 V</option></select></div>
+<div style="grid-column:1/-1"><span class="lb" id="scl">Scenario</span><div class="seg" id="sc" role="group" aria-labelledby="scl"><button data-m="ok" class="on" aria-pressed="true">Healthy</button><button data-m="sef" aria-pressed="false">R-earth fault, solidly earthed</button><button data-m="ief" aria-pressed="false">R-earth fault, isolated neutral</button><button data-m="fuse" aria-pressed="false">R-phase VT fuse blown</button></div></div></div>
+<div class="vg"><div class="ph"><svg id="pv" viewBox="0 0 400 380" role="img" aria-label="Phasor diagram of the VT secondary phase-to-earth voltages"></svg></div>
+<div><table class="vt"><thead><tr><th>Phase to earth</th><th>Primary</th><th>Secondary</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="kpi"><div><small>Phase to phase (R-Y / Y-B / B-R)</small><b id="kl"></b></div><div><small>Broken-delta voltage</small><b id="kb"></b></div><div><small>Residual 3V<sub>0</sub> the relay calculates from the star winding</small><b id="kr"></b></div></div></div></div>
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
+</div>
+<h2>What you are seeing</h2>
+<p><b>Healthy:</b> three equal arrows 120° apart, 63.5 V each, with 110 V between their tips. The phases add up to zero, so both residual readings are zero.</p>
+<p><b>Solidly earthed fault:</b> the R arrow collapses and Y and B stay put. The three no longer add up to zero, so a residual voltage appears. Directional earth-fault relays use it as their reference.</p>
+<p><b>Isolated-neutral fault:</b> the whole triangle slides so that earth sits on the R corner. Y and B grow to 110 V, the triangle itself does not change size, and the broken delta reads its full 110 V.</p>
+<p><b>Blown VT fuse:</b> the relay sees R at zero, exactly as in the solidly earthed fault, but the power system is healthy. The broken delta, on its own fuse, still reads zero, and there is no residual current. That mismatch is what VT supervision looks for.</p>
+
+<h2>Common mistakes</h2>
+<ul>
+<li><b>Shorting the secondary</b> with a test lead or a wiring slip while the VT is live.</li>
+<li><b>Back-feeding</b> the primary by injecting test voltage without removing the VT fuses or links.</li>
+<li><b>Leaving VT supervision off</b> on distance or directional relays, so a blown fuse causes a trip.</li>
+<li><b>Reversing one broken-delta winding.</b> The open corner then reads about 73 V (two-thirds of 110 V) on a healthy system. A steady residual voltage with no fault is the clue.</li>
+<li><b>Earthing the secondary in more than one place,</b> which lets circulating currents distort the readings.</li>
+<li><b>Ignoring ferroresonance</b> on isolated systems. An inductive VT can resonate with the network capacitance and overheat; a damping resistor across the broken delta is the usual cure.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<details><summary>1. An 11 000/√3 : 110/√3 V VT reads 60 V phase to earth. What is the primary voltage?</summary><p>The ratio is 100, so 6.0 kV phase to earth, which corresponds to about 10.4 kV phase to phase on a balanced system.</p></details>
+<details><summary>2. Why do VT secondaries have fuses, while CT secondaries never do?</summary><p>A VT is a voltage source, so a short circuit is its dangerous fault and a fuse protects against it. A CT is a current source: a fuse that blew would open the CT secondary and create dangerously high voltage.</p></details>
+<details><summary>3. A distance relay suddenly sees zero volts on one phase, but the phase currents have not changed. What should it do?</summary><p>Block its distance and other voltage-dependent elements. Zero voltage without any change in current points to a VT fuse or wiring failure, not a power system fault. That is the job of VT supervision.</p></details>
+<details><summary>4. On a healthy isolated 33 kV system, the broken delta reads about 73 V. What would you suspect?</summary><p>One of the three broken-delta windings is connected the wrong way round. A correctly wired broken delta reads close to zero on a healthy system.</p></details>
+
+<div class="box tip"><span class="t">Limits of this model</span>Steady-state phasors only, with the fault right at the VT and no fault resistance. It ignores source and load impedance, CVT transients and ferroresonance, and on the solidly earthed system it keeps the healthy phases at exactly normal voltage.</div>
+<div class="nextprev"><a class="btn o" href="what-is-a-ct.html">← Previous: What is a CT?</a><a class="btn" href="idmt-curves.html">Next: IDMT curves and grading →</a><a class="btn o" href="../index.html">All lessons</a></div>
+</main><div id="ft"></div><script src="../site.js"></script>
+<script>
+const $=i=>document.getElementById(i),S3=Math.sqrt(3),VS=110/S3,VBD=110/3;
+const pol=d=>[Math.cos(d*Math.PI/180),Math.sin(d*Math.PI/180)],add=(p,q)=>[p[0]+q[0],p[1]+q[1]],sub=(p,q)=>[p[0]-q[0],p[1]-q[1]],mag=p=>Math.hypot(p[0],p[1]);
+const N={R:pol(90),Y:pol(-30),B:pol(210)},COL={R:'#d92d20',Y:'#ca8a04',B:'#2563eb'};let mode='ok';
+function sys(){const R=N.R,Y=N.Y,B=N.B;
+if(mode==='sef')return{p:{R:[0,0],Y,B},s:{R:[0,0],Y,B}};
+if(mode==='ief'){const p={R:[0,0],Y:sub(Y,R),B:sub(B,R)};return{p,s:p}}
+if(mode==='fuse')return{p:{R,Y,B},s:{R:[0,0],Y,B}};
+return{p:{R,Y,B},s:{R,Y,B}}}
+const MSG={ok:['Balanced: 63.5 V phase to earth, 110 V phase to phase, no residual voltage.','var(--ok-bg)'],
+sef:['R collapses and Y and B stay near normal. A residual voltage appears, which earth-fault and directional earth-fault elements use.','var(--tip-bg)'],
+ief:['Earth has moved to the R corner. Y and B rise to 110 V (√3 × normal), line voltages are unchanged, and the broken delta reads the full 110 V. The VT must be rated for a voltage factor of 1.9.','var(--warn-bg)'],
+fuse:['The relay sees R at 0 V, as in an earth fault, yet the broken delta reads 0 V and there is no residual current. VT supervision should block distance, directional and undervoltage elements.','var(--warn-bg)']};
+function upd(){const U=+$('sv').value,{p,s}=sys(),pe=U/S3;
+$('tb').innerHTML=['R','Y','B'].map(k=>`<tr><td><span class="pr ${k.toLowerCase()}">${k}</span></td><td>${(mag(p[k])*pe).toFixed(U<20?2:1)} kV</td><td><b>${(mag(s[k])*VS).toFixed(1)} V</b></td></tr>`).join('');
+const ll=[sub(s.R,s.Y),sub(s.Y,s.B),sub(s.B,s.R)].map(v=>(mag(v)*VS).toFixed(0));$('kl').textContent=ll.join(' / ')+' V';
+const sp=add(add(p.R,p.Y),p.B),ss=add(add(s.R,s.Y),s.B);$('kb').textContent=(mag(sp)*VBD).toFixed(1)+' V';$('kr').textContent=(mag(ss)*VS).toFixed(1)+' V';
+$('msg').textContent=MSG[mode][0];$('msg').style.background=MSG[mode][1];draw(s)}
+function draw(s){const cx=200,cy=200,k=92,P=v=>[cx+v[0]*k,cy-v[1]*k];
+let g=`<defs>${['R','Y','B'].map(n=>`<marker id="m${n}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${COL[n]}"/></marker>`).join('')}</defs>`;
+g+=`<circle cx="${cx}" cy="${cy}" r="${k}" fill="none" stroke="var(--bd)" stroke-dasharray="3 4"/><circle cx="${cx}" cy="${cy}" r="${k*S3}" fill="none" stroke="var(--bd)" stroke-dasharray="3 4"/>`;
+g+=`<text x="${cx+k*.71+4}" y="${cy-k*.71-4}" style="fill:var(--mut);font-size:11px">63.5 V</text><text x="${cx+k*S3*.71+4}" y="${cy-k*S3*.71-4}" style="fill:var(--mut);font-size:11px">110 V</text>`;
+const t=['R','Y','B'].map(n=>P(s[n]));g+=`<path class="vec" d="M${t[0]}L${t[1]}L${t[2]}Z" fill="none" stroke="var(--mut)" stroke-dasharray="6 5" stroke-width="1.5"/>`;
+['R','Y','B'].forEach(n=>{const e=P(s[n]),m=mag(s[n]);if(m>.02)g+=`<line class="vec" x1="${cx}" y1="${cy}" x2="${e[0].toFixed(1)}" y2="${e[1].toFixed(1)}" stroke="${COL[n]}" stroke-width="4" stroke-linecap="round" marker-end="url(#m${n})"/>`;
+const u=m>.02?[s[n][0]/m,s[n][1]/m]:N[n],l=P([s[n][0]+u[0]*.2,s[n][1]+u[1]*.2]);g+=`<text x="${l[0].toFixed(1)}" y="${(l[1]+5).toFixed(1)}" text-anchor="middle" style="fill:${COL[n]};font-weight:800;font-size:16px">${n}${m<=.02?' = 0':''}</text>`});
+g+=`<circle cx="${cx}" cy="${cy}" r="5" fill="var(--fg)"/><text x="${cx+10}" y="${cy+20}" style="fill:var(--mut);font-size:12px">earth</text>`;
+$('pv').innerHTML=g}
+$('sv').oninput=upd;
+document.querySelectorAll('#sc button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#sc button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});upd()});
+upd();
+</script></body></html>

@@ -19,6 +19,6 @@ Static website (plain HTML, CSS, JS, no build step) about power system protectio
 
 ## Technical content
 - IDMT formula (IEC 60255): t = TMS × k / ((I/Is)^α − 1). SI 0.14/0.02, VI 13.5/1, EI 80/2, LTI 120/1.
-- Always state the limits of simplified models, and tell the reader to check manufacturer data and site procedures.
+- State the limits of simplified models in a short "Limits of this model" box. Do not add disclaimers such as "learning material only" or notes telling the reader to check manufacturer data, utility rules or site procedures.
 - Safety points must stay prominent, for example never open a live CT secondary.
 - I review all engineering content before merging. Flag anything you are unsure about instead of guessing.

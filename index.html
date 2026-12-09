@@ -1,16 +1,17 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Learn power system protection by simulation</title>
-<meta name="description" content="Short, interactive lessons on power system protection and control: current transformers, IDMT relay curves and grading, with worked examples and simulators."><link rel="canonical" href="https://simryb.com/"><link rel="stylesheet" href="style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"></head>
+<meta name="description" content="Short, interactive lessons on power system protection and control: current and voltage transformers, IDMT relay curves and grading, with worked examples and simulators."><link rel="canonical" href="https://simryb.com/"><link rel="stylesheet" href="style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"></head>
 <body data-root=""><div id="hd"></div><main class="w">
 <section class="hero"><h1>Learn power system protection by doing</h1><p>Short lessons for protection and control engineers and technicians. Each one explains the idea in plain words, works through a real example, then lets you change the settings and see what happens.</p>
 <a class="btn" href="lessons/what-is-a-ct.html">Start with current transformers</a></section>
 <h2>Lessons</h2>
-<p>Take them in order: the IDMT lesson assumes you know how a CT feeds a relay.</p>
+<p>Take them in order: the first two cover how a relay measures current and voltage, and the third uses both.</p>
 <div class="cards">
 <a class="card" href="lessons/what-is-a-ct.html"><span class="tag">1 · Measurement</span><b>What is a CT and how does it work?</b><small>How a current transformer feeds a relay, why it can saturate, and why its secondary must never be opened.</small>
 <ul><li>Ratio and ampere-turns</li><li>Burden, knee point and saturation</li><li>CT simulator</li></ul></a>
-<a class="card" href="lessons/idmt-curves.html"><span class="tag">2 · Overcurrent</span><b>IDMT curves and relay grading</b><small>How an overcurrent relay decides how long to wait, and how to set two relays so only the nearest one trips.</small>
+<a class="card" href="lessons/what-is-a-vt.html"><span class="tag">2 · Measurement</span><b>What is a VT and how does it work?</b><small>How a voltage transformer feeds a relay, what earth faults do to the voltages, and why its secondary must never be shorted.</small>
+<ul><li>Star and broken-delta windings</li><li>Earthed vs isolated systems</li><li>Phasor simulator</li></ul></a>
+<a class="card" href="lessons/idmt-curves.html"><span class="tag">3 · Overcurrent</span><b>IDMT curves and relay grading</b><small>How an overcurrent relay decides how long to wait, and how to set two relays so only the nearest one trips.</small>
 <ul><li>Pickup, TMS and curve type</li><li>Worked grading example</li><li>Time calculator and log-log graph</li></ul></a>
 </div>
 <div class="box key"><span class="t">How to use these lessons</span>Read the short explanation, follow the worked example with a calculator, then use the simulator to test your own “what if” questions. Each lesson ends with quick questions so you can check yourself.</div>
-<div class="box warn"><span class="t">Learning material only</span>The models here are simplified. For real settings and work on site, always use the manufacturer’s data, your utility’s setting rules and your site safety procedures.</div>
 </main><div id="ft"></div><script src="site.js"></script></body></html>

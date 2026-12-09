@@ -4,7 +4,7 @@
 .fm input:invalid{border-color:var(--r)}.res{font-size:15px;margin-top:10px}.res b{font-size:19px}.rl{font-weight:800}.rl.a{color:var(--b)}.rl.b{color:var(--r)}
 .st{display:block;margin-top:6px;padding:8px 10px;border-radius:8px;font-weight:600}.st.ok{background:var(--ok-bg)}.st.bad{background:var(--warn-bg)}.st.mid{background:var(--tip-bg)}
 svg text{fill:currentColor;font:11px system-ui}.fig svg{color:var(--fg)}</style></head>
-<body data-root="../"><div id="hd"></div><main class="w"><p class="eyebrow">Lesson 2 · Overcurrent</p><h1>IDMT curves and relay grading</h1>
+<body data-root="../"><div id="hd"></div><main class="w"><p class="eyebrow">Lesson 3 · Overcurrent</p><h1>IDMT curves and relay grading</h1>
 <p class="lead">An <b>IDMT</b> (inverse definite minimum time) overcurrent relay waits longer for a small overcurrent and trips faster for a large one. That lets several relays on the same feeder be set so that <b>only the one nearest the fault trips</b>, and the ones further back act as backup.</p>
 <div class="box key"><span class="t">In short</span><ul><li><b>Pickup (plug setting)</b> decides the current at which the relay starts timing. It moves the curve left or right.</li><li><b>TMS</b> (time multiplier setting) scales the time. It moves the curve up or down.</li><li><b>Curve type</b> (SI, VI, EI, LTI) sets how steeply the time falls as current rises.</li><li><b>Grading:</b> the relay nearer the source is set slower, by a margin of a few tenths of a second, at every fault current both relays can see.</li></ul></div>
 <p>This lesson builds on <a href="what-is-a-ct.html">what a CT is</a>: the relay measures the CT secondary current, so settings are often written in secondary amps.</p>
@@ -17,7 +17,6 @@ svg text{fill:currentColor;font:11px system-ui}.fig svg{color:var(--fg)}</style>
 <tr><td>Very inverse (VI)</td><td>13.5</td><td>1</td><td>1.50 s</td><td>Feeders where the fault current falls clearly with distance from the source.</td></tr>
 <tr><td>Extremely inverse (EI)</td><td>80</td><td>2</td><td>0.81 s</td><td>Grading with fuses, and riding through load pick-up and inrush.</td></tr>
 <tr><td>Long-time inverse (LTI)</td><td>120</td><td>1</td><td>13.3 s</td><td>Slow protection where a long delay is wanted.</td></tr></table></div>
-<p><small>The “typical use” column is a general guide. Your utility’s setting policy decides which curve to use.</small></p>
 
 <h2>Worked example: grading two relays</h2>
 <p>Relay A protects a feeder. Relay B is upstream, nearer the source, and must back it up. The maximum fault current at relay A’s location is 3000 A. Both use the standard inverse curve.</p>
@@ -28,7 +27,7 @@ svg text{fill:currentColor;font:11px system-ui}.fig svg{color:var(--fg)}</style>
 <li><b>Relay B:</b> pickup 200 A, TMS 0.3. <span class="eq">PSM = 3000 / 200 = 15</span>, <span class="eq">15<sup>0.02</sup> = 1.0557</span>, so <span class="eq">t = 0.3 × 0.14 / 0.0557 ≈ 0.755 s</span>.</li>
 <li><b>Margin:</b> <span class="eq">0.755 − 0.199 ≈ 0.56 s</span>. That is above a typical 0.3 to 0.4 s grading margin, so these settings grade at 3000 A. They are the starting values in the calculator below.</li>
 </ol>
-<div class="box tip"><span class="t">Why a margin of about 0.3 to 0.4 s?</span>After relay A trips, its circuit breaker still needs time to break the current, often around 0.05 to 0.1 s. Relay B may also keep timing for a moment after the current stops (overshoot), and both relays and CTs have timing errors. The margin covers all of these plus a safety allowance. Older electromechanical relays usually need more margin than numerical relays. Use the figure in your utility’s grading rules.</div>
+<div class="box tip"><span class="t">Why a margin of about 0.3 to 0.4 s?</span>After relay A trips, its circuit breaker still needs time to break the current, often around 0.05 to 0.1 s. Relay B may also keep timing for a moment after the current stops (overshoot), and both relays and CTs have timing errors. The margin covers all of these plus a safety allowance. Older electromechanical relays usually need more margin than numerical relays.</div>
 
 <h2>Calculator and graph</h2><p>The worked example is already loaded. Move the fault current slider and watch where the margin is smallest, then change the TMS or pickup of either relay.</p>
 <div class="try"><span class="rl a">Relay A (downstream, nearer the fault)</span><div class="fm" style="margin-top:8px">
@@ -72,8 +71,8 @@ svg text{fill:currentColor;font:11px system-ui}.fig svg{color:var(--fg)}</style>
 <details><summary>3. At the maximum fault current, relay A trips in 0.25 s and relay B in 0.40 s. Is that acceptable?</summary><p>Probably not. The margin is 0.15 s, below the usual 0.3 to 0.4 s. Raise relay B’s TMS, or lower relay A’s if its own downstream grading allows.</p></details>
 <details><summary>4. Why can’t you just set every relay to a very low TMS so faults clear fast?</summary><p>Then the upstream relays would trip at nearly the same time as the downstream ones, and a single fault would disconnect much more of the network. Grading trades a little speed upstream for selectivity.</p></details>
 
-<div class="box tip"><span class="t">Limits of this model</span>This uses the IEC formula only. It ignores the instantaneous element, any definite minimum time, CT saturation, relay reset behaviour and breaker time. Always check the relay manufacturer’s curve data and your utility’s grading rules before using real settings.</div>
-<div class="nextprev"><a class="btn o" href="what-is-a-ct.html">← Previous: What is a CT?</a><a class="btn o" href="../index.html">All lessons</a></div>
+<div class="box tip"><span class="t">Limits of this model</span>This uses the IEC formula only. It ignores the instantaneous element, any definite minimum time, CT saturation, relay reset behaviour and breaker time.</div>
+<div class="nextprev"><a class="btn o" href="what-is-a-vt.html">← Previous: What is a VT?</a><a class="btn o" href="../index.html">All lessons</a></div>
 </main><div id="ft"></div><script src="../site.js"></script>
 <script>
 const $=i=>document.getElementById(i);
