@@ -1,0 +1,24 @@
+# SimRYB website
+
+Static website (plain HTML, CSS, JS, no build step) about power system protection and control. Hosted on Cloudflare, deployed automatically from the `main` branch of this repository. Domain: simryb.com.
+
+## Structure
+- `index.html`: home page with a card for each lesson
+- `lessons/*.html`: one file per lesson
+- `style.css`, `site.js`: shared styling, and the header, footer and site name (the name is set only in `site.js`)
+- `sitemap.xml`, `robots.txt`, favicon and logo files at the top level
+
+## Rules
+- Never commit straight to `main`. Work on a branch and open a pull request for me to review.
+- No "Day 1 / Day 2" labels and no "coming soon" placeholders.
+- Every page needs a unique `<title>`, a meta description, a canonical link using the clean address (`https://simryb.com/lessons/page-name`, no `.html`), and the favicon links used by the existing pages.
+- Adding a lesson means three edits: the new file in `lessons/`, a card in `index.html`, and a `<url>` in `sitemap.xml`.
+- Use the CSS variables in `style.css` (they handle dark mode). Respect `prefers-reduced-motion` for animations.
+- Keep pages self-contained and light: no frameworks, no external scripts.
+- The advanced schematic simulator was removed on purpose. Do not add it back unless I ask.
+
+## Technical content
+- IDMT formula (IEC 60255): t = TMS × k / ((I/Is)^α − 1). SI 0.14/0.02, VI 13.5/1, EI 80/2, LTI 120/1.
+- Always state the limits of simplified models, and tell the reader to check manufacturer data and site procedures.
+- Safety points must stay prominent, for example never open a live CT secondary.
+- I review all engineering content before merging. Flag anything you are unsure about instead of guessing.
