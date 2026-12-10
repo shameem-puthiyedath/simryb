@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Differential protection (87) explained: bias characteristic simulator</title>
+<meta name="description" content="Learn how differential protection (ANSI 87) works: Kirchhoff’s law, the dual-slope bias characteristic, CT saturation on through faults, transformer ratio and vector group matching, and inrush blocking. Interactive simulator."><link rel="canonical" href="https://simryb.com/lessons/differential-protection"><link rel="stylesheet" href="../style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>.sim{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:18px 0}.sim svg{width:100%;height:auto;display:block;color:var(--fg)}svg text{fill:currentColor;font:13px system-ui}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0}.ctl label,.lb{font-size:13px;color:var(--mut);display:block}.ctl output{color:var(--fg);font-weight:700}.ctl input[type=range]{width:100%}
+.ctl select{width:100%;padding:7px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--bd);border-radius:9px;overflow:hidden}.seg button{flex:1 1 150px;border:0;border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);background:var(--bg);color:var(--fg);padding:8px 6px;font:inherit;font-size:15px;cursor:pointer}.seg button.on{background:#2563eb;color:#fff}
+.pane{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:6px;margin-top:12px}
+.vg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}@media(max-width:680px){.vg{grid-template-columns:1fr}}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.kpi>div{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}.kpi small{color:var(--mut);display:block;font-size:12px}.kpi b{font-size:19px}
+.dec{margin-top:10px;padding:12px;border-radius:10px;text-align:center;font-size:22px;font-weight:800;letter-spacing:.04em}
+.msg{padding:10px 12px;border-radius:10px;font-weight:600;font-size:15px;margin-top:12px}.hide{display:none}
+.st{fill:none;stroke-width:3}</style></head>
+<body data-root="../"><div id="hd"></div><main class="w"><p class="eyebrow">Lesson 4 · Unit protection</p><h1>Differential protection (87) explained</h1>
+<p class="lead">Differential protection compares the current going <b>into</b> a piece of equipment with the current coming <b>out</b>. If they match, the fault is somewhere else. If they don’t, the difference must be flowing into a fault inside, so the relay trips at once, with no need to grade against anything else. It is the main protection for transformers, generators, busbars and important cables.</p>
+<div class="box key"><span class="t">In short</span><ul><li><b>Principle:</b> current in = current out for a healthy object (Kirchhoff’s current law). The <b>differential current</b> I<sub>d</sub> is what does not add up.</li><li><b>Zone:</b> the protected zone is exactly the part between the CTs. Faults outside, however large, should not trip it.</li><li><b>Bias (restraint):</b> real CTs are not perfect, so the relay needs more differential current to trip when the current flowing through is large. That is the <b>bias characteristic</b>.</li><li><b>Transformers add three problems:</b> different currents on each side, a phase shift from the vector group, and magnetising <b>inrush</b> when energised.</li></ul></div>
+<div class="box warn"><span class="t">⚠ Safety: these are CT circuits</span>A differential relay is fed by CTs on every side of the zone. Never open any of those CT circuits while the equipment is in service; short them first using the test block.</div>
+
+<h2>How it works, in plain words</h2>
+<p>Think of a water pipe with a flow meter at each end. If both meters read the same, the pipe is not leaking. If the inlet reads more than the outlet, water is escaping somewhere between them, and you know exactly which section to shut off.</p>
+<p>A differential relay does the same with currents. CTs at each end of the zone feed the relay. Taking current flowing <i>into</i> the zone as positive at both ends:</p>
+<p class="formula">I<sub>d</sub> = |I<sub>1</sub> + I<sub>2</sub>| &nbsp;&nbsp; I<sub>b</sub> = (|I<sub>1</sub>| + |I<sub>2</sub>|) / 2</p>
+<ul><li><b>Load or external fault:</b> current enters at one end and leaves at the other, so I<sub>2</sub> = −I<sub>1</sub> and I<sub>d</sub> = 0.</li><li><b>Internal fault:</b> current flows in from one or both ends and none comes out, so I<sub>d</sub> is large.</li></ul>
+<p>I<sub>b</sub> is the <b>bias</b> (restraint) current: a measure of how much current is flowing through. Manufacturers define it in slightly different ways (average, sum or maximum of the end currents); this lesson uses the average.</p>
+
+<h2>Why a simple threshold is not enough</h2>
+<p>Even with no internal fault, a small differential current always appears:</p>
+<ul><li><b>CT mismatch:</b> the CTs at each end never match perfectly, and each has its own ratio error.</li><li><b>Tap changer:</b> on a transformer, moving the tap changes the ratio, so one side’s current changes relative to the other.</li><li><b>CT saturation:</b> on a heavy external fault, one CT may saturate and under-report its current while the other does not. The relay then sees a large false differential current exactly when the through current is highest.</li><li><b>Magnetising current:</b> a transformer draws a small magnetising current that flows in on one side only.</li></ul>
+<p>All of these grow with the through current. So the relay compares I<sub>d</sub> with a threshold that also grows with I<sub>b</sub>.</p>
+
+<h2>The dual-slope bias characteristic</h2>
+<p>The relay trips when I<sub>d</sub> is above the line:</p>
+<ul><li>Below the knee I<sub>b2</sub>: trip if I<sub>d</sub> &gt; I<sub>s1</sub> and I<sub>d</sub> &gt; K<sub>1</sub> × I<sub>b</sub>.</li><li>Above the knee: trip if I<sub>d</sub> &gt; K<sub>1</sub> × I<sub>b2</sub> + K<sub>2</sub> × (I<sub>b</sub> − I<sub>b2</sub>).</li></ul>
+<div class="tw"><table><tr><th>Setting</th><th>What it covers</th><th>Typical range</th></tr>
+<tr><td>I<sub>s1</sub> (minimum pickup)</td><td>Magnetising current and small errors at light load</td><td>0.2 to 0.3 pu</td></tr>
+<tr><td>K<sub>1</sub> (first slope)</td><td>CT ratio errors and tap-changer range at normal currents</td><td>25 to 30%</td></tr>
+<tr><td>I<sub>b2</sub> (knee)</td><td>Where heavy through-fault currents begin</td><td>about 2 pu</td></tr>
+<tr><td>K<sub>2</sub> (second slope)</td><td>CT saturation on heavy external faults</td><td>60 to 80%</td></tr></table></div>
+<p>An internal fault fed from one end gives I<sub>d</sub> = 2 × I<sub>b</sub>, and one fed from both ends gives at least that. Both sit far above any sensible slope, so the relay stays sensitive to internal faults while ignoring false differential current on external ones.</p>
+
+<h2>Transformers: three extra problems</h2>
+<ol>
+<li><b>Different currents on each side.</b> A 33/11 kV transformer carries three times more current on the 11 kV side. The relay scales each side to the transformer’s rated current (in numerical relays, by setting the rated power and voltages).</li>
+<li><b>Vector group phase shift.</b> A Dyn11 transformer shifts the voltages and currents by 30° between sides. Numerical relays rotate one side’s currents mathematically. Older schemes did it by connecting the CTs on the star side in delta.</li>
+<li><b>Zero-sequence current.</b> For an earth fault outside the zone, an earthed star winding can supply zero-sequence current that has no match on the delta side. Unless the relay removes it (zero-sequence filtering), it looks like differential current.</li>
+</ol>
+<h3>Inrush and overexcitation</h3>
+<p>When a transformer is switched on, the core can draw a <b>magnetising inrush</b> current of several times rated current from one side only. To the relay it looks exactly like an internal fault. Inrush current is rich in the <b>2nd harmonic</b>, while fault current is not, so the relay blocks (or restrains) when the 2nd harmonic is above a set share of the fundamental, commonly about 15%. Overexcitation, from high voltage or low frequency, produces a large <b>5th harmonic</b>, which can be used the same way.</p>
+<p>A very large differential current, well above any possible inrush, trips through an <b>unrestrained</b> (high-set) element without waiting for the harmonic check.</p>
+
+<h2>How an expert thinks about differential protection</h2>
+<ol>
+<li><b>Stability first.</b> The scheme must stay stable for the worst external fault, including CT saturation, at the extreme tap positions. An unwanted 87 trip takes out a whole transformer or busbar.</li>
+<li><b>Then sensitivity.</b> With the settings needed for stability, check it still detects the smallest internal fault that matters. On a transformer, earth faults near the star point produce little current, which is why <b>restricted earth fault (REF, 64 or 87N)</b> protection is often added.</li>
+<li><b>CTs are part of the scheme.</b> Check the CT knee points against the relay’s CT requirements for the maximum through fault, and keep the CTs on each side as similar as possible.</li>
+<li><b>Prove it on load.</b> On first energisation, read the differential and bias currents in the relay. On load, the differential current should be close to zero. A value about twice the load current means a CT is wired the wrong way round.</li>
+</ol>
+
+<h2>Worked example</h2>
+<p>A 10 MVA, 33/11 kV transformer has 200/1 A CTs on the 33 kV side and 600/1 A CTs on the 11 kV side. The settings are I<sub>s1</sub> = 0.2 pu, K<sub>1</sub> = 30%, I<sub>b2</sub> = 2 pu, K<sub>2</sub> = 70%.</p>
+<ol class="steps">
+<li><b>Rated currents:</b> <span class="eq">10 MVA / (√3 × 33 kV) = 175 A</span> and <span class="eq">10 MVA / (√3 × 11 kV) = 525 A</span>.</li>
+<li><b>CT secondary at rated load:</b> <span class="eq">175 / 200 = 0.875 A</span> and <span class="eq">525 / 600 = 0.875 A</span>. The CTs match at the nominal tap; the relay scales both to 1.0 pu.</li>
+<li><b>Tap changer at +10%:</b> the currents no longer match, leaving about 10% mismatch. On an external fault of 10 pu: <span class="eq">I<sub>d</sub> ≈ 10 − 9 = 1.0 pu</span>, <span class="eq">I<sub>b</sub> = (10 + 9) / 2 = 9.5 pu</span>.</li>
+<li><b>Threshold at I<sub>b</sub> = 9.5 pu:</b> <span class="eq">0.3 × 2 + 0.7 × (9.5 − 2) = 5.85 pu</span>. 1.0 is well below 5.85, so the relay is <b>stable</b>.</li>
+<li><b>Same fault, one CT saturates by 40%:</b> it reports 6 pu instead of 10. <span class="eq">I<sub>d</sub> = 4 pu</span>, <span class="eq">I<sub>b</sub> = 8 pu</span>, threshold <span class="eq">0.6 + 0.7 × 6 = 4.8 pu</span>. Still stable. With a single 30% slope the threshold would be only 2.4 pu, and the relay would <b>trip wrongly</b>. That is why the second slope exists.</li>
+<li><b>Internal fault fed from the 33 kV side, 5 pu:</b> <span class="eq">I<sub>d</sub> = 5</span>, <span class="eq">I<sub>b</sub> = 2.5</span>, threshold <span class="eq">0.6 + 0.7 × 0.5 = 0.95 pu</span>. 5 is far above, so the relay <b>trips</b>.</li>
+</ol>
+
+<h2>Differential simulator</h2>
+<p>The worked example’s settings are loaded. Pick a case, move the current, and watch the operating point move on the characteristic. Try the CT saturation case (it starts with no tap mismatch, as in the worked example), then set K<sub>2</sub> to 30% and watch it trip. Next, put K<sub>2</sub> back to 70% and raise the mismatch to 10%: saturation at the extreme tap only just trips, which is why the worst case must be checked with both together. Finally try inrush with the 2nd harmonic below and above 15%.</p>
+<div class="sim">
+<span class="lb" id="scl">Case</span><div class="seg" id="sc" role="group" aria-labelledby="scl"><button data-m="load" class="on" aria-pressed="true">Load</button><button data-m="ext" aria-pressed="false">External fault</button><button data-m="sat" aria-pressed="false">External fault + CT saturation</button><button data-m="int1" aria-pressed="false">Internal fault, one end</button><button data-m="int2" aria-pressed="false">Internal fault, both ends</button><button data-m="inr" aria-pressed="false">Transformer inrush</button></div>
+<div class="ctl">
+<div><label for="F">Current from side 1: <output id="Fv"></output></label><input id="F" type="range" min="0.2" max="20" step="0.1" value="1"></div>
+<div><label for="mm">CT / tap mismatch: <output id="mmv"></output></label><input id="mm" type="range" min="0" max="20" step="1" value="10"></div>
+<div id="satw" class="hide"><label for="sat">CT saturation on side 2: <output id="satv"></output></label><input id="sat" type="range" min="0" max="80" step="5" value="40"></div>
+<div id="h2w" class="hide"><label for="h2">2nd harmonic in differential current: <output id="h2v"></output></label><input id="h2" type="range" min="0" max="60" step="1" value="30"></div>
+</div>
+<div class="ctl" style="margin-top:0">
+<div><label for="is1">I<sub>s1</sub> minimum pickup</label><select id="is1"><option>0.1</option><option selected>0.2</option><option>0.3</option><option>0.5</option></select></div>
+<div><label for="k1">K<sub>1</sub> first slope</label><select id="k1"><option value="0.2">20%</option><option value="0.3" selected>30%</option><option value="0.4">40%</option></select></div>
+<div><label for="k2">K<sub>2</sub> second slope (above 2 pu)</label><select id="k2"><option value="0.3">30%</option><option value="0.5">50%</option><option value="0.7" selected>70%</option><option value="0.9">90%</option></select></div>
+<div><label for="hb">2nd harmonic block</label><select id="hb"><option value="0.15" selected>15%</option><option value="0.2">20%</option><option value="9">Off</option></select></div>
+</div>
+<div class="vg"><div class="pane"><svg id="sl" viewBox="0 0 440 200" role="img" aria-label="Protected zone between two CTs with current arrows"></svg></div>
+<div><div class="kpi"><div><small>I<sub>1</sub> (into zone, side 1)</small><b id="ki1"></b></div><div><small>I<sub>2</sub> (into zone, side 2)</small><b id="ki2"></b></div><div><small>Differential I<sub>d</sub></small><b id="kid"></b></div><div><small>Bias I<sub>b</sub> · threshold</small><b id="kib"></b></div></div><div class="dec" id="dec" role="status" aria-live="polite"></div></div></div>
+<div class="pane"><svg id="pl" viewBox="0 0 640 330" role="img" aria-label="Dual-slope bias characteristic with the operating point"></svg></div>
+<div class="msg" id="msg"></div>
+</div>
+
+<h2>Common mistakes</h2>
+<ul>
+<li><b>A CT wired the wrong way round.</b> The two currents add instead of cancel, giving a differential current of about twice the load current. Many schemes trip as load picks up.</li>
+<li><b>Wrong vector group or ratio setting</b> in the relay, which leaves a standing differential current that grows with load.</li>
+<li><b>No zero-sequence filtering</b> on a side with an earthed star winding, so external earth faults cause trips.</li>
+<li><b>Harmonic blocking turned off or set too high,</b> so the transformer trips every time it is energised.</li>
+<li><b>Slopes set too low</b> to save sensitivity, so a heavy external fault with CT saturation trips the scheme.</li>
+<li><b>Mixing CT classes or knee points</b> between sides, which makes saturation on through faults more likely and more uneven.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<details><summary>1. On load, a new transformer differential relay shows a differential current of about twice the load current. What is the likely cause?</summary><p>A CT on one side is connected with reversed polarity, so the currents add instead of cancelling.</p></details>
+<details><summary>2. Why does a differential relay not need a time delay to grade with other relays?</summary><p>It only responds to faults between its own CTs. An external fault gives (almost) no differential current, so there is nothing to grade against and it can trip instantly.</p></details>
+<details><summary>3. What is the purpose of the second, steeper slope?</summary><p>To stay stable on heavy external faults, when one CT may saturate and create a large false differential current.</p></details>
+<details><summary>4. Why is 2nd harmonic used to block for inrush?</summary><p>Inrush current is heavily distorted and contains a large 2nd harmonic. Fault current is close to a pure sine wave, so a high 2nd harmonic content tells the relay it is seeing inrush, not a fault.</p></details>
+<details><summary>5. An earth fault near the neutral end of a star winding causes a large current in the winding but little in the line CTs. Which protection helps?</summary><p>Restricted earth fault (REF, 64 or 87N). It compares the neutral CT current with the residual of the phase CTs, so it is sensitive to earth faults in that one winding.</p></details>
+
+<div class="box tip"><span class="t">Limits of this model</span>Single-phase view with magnitudes only; CT saturation is a fixed percentage loss; currents are already scaled to per unit and vector-group corrected; the bias current is the average of the two ends; the knee is fixed at 2 pu; and the unrestrained high-set element is not modelled.</div>
+<div class="nextprev"><a class="btn o" href="idmt-curves.html">← Previous: IDMT curves</a><a class="btn o" href="../index.html">All lessons</a></div>
+</main><div id="ft"></div><script src="../site.js"></script>
+<script>
+const $=i=>document.getElementById(i),IB2=2;let mode='load';
+const DEF={load:1,ext:10,sat:10,int1:5,int2:5,inr:5},DMM={load:10,ext:10,sat:0,int1:10,int2:10,inr:10};
+const thr=(ib,s,k1,k2)=>Math.max(s,ib<=IB2?k1*ib:k1*IB2+k2*(ib-IB2));
+function cur(){const F=+$('F').value,m=+$('mm').value/100,s=+$('sat').value/100;
+switch(mode){case'load':case'ext':return[F,-F*(1-m)];case'sat':return[F,-F*(1-m)*(1-s)];case'int1':return[F,0];case'int2':return[F,F*.6];case'inr':return[F,0]}}
+function upd(){const s=+$('is1').value,k1=+$('k1').value,k2=+$('k2').value,hb=+$('hb').value,h2=+$('h2').value/100;
+$('Fv').textContent=(+$('F').value).toFixed(1)+' pu';$('mmv').textContent=$('mm').value+'%';$('satv').textContent=$('sat').value+'%';$('h2v').textContent=$('h2').value+'%';
+$('satw').classList.toggle('hide',mode!=='sat');$('h2w').classList.toggle('hide',mode!=='inr');
+const [i1,i2]=cur(),id=Math.abs(i1+i2),ib=(Math.abs(i1)+Math.abs(i2))/2,th=thr(ib,s,k1,k2),over=id>th,blk=mode==='inr'&&h2>=hb;
+$('ki1').textContent=i1.toFixed(2)+' pu';$('ki2').textContent=i2.toFixed(2)+' pu';$('kid').textContent=id.toFixed(2)+' pu';$('kib').textContent=ib.toFixed(2)+' · '+th.toFixed(2)+' pu';
+let d,bg,msg;const internal=mode==='int1'||mode==='int2';
+if(over&&blk){d='BLOCKED';bg='var(--tip-bg)';msg='The operating point is in the trip region, but the 2nd harmonic ('+Math.round(h2*100)+'%) is above the block setting, so the relay recognises inrush and does not trip. Correct.'}
+else if(over){d='TRIP';bg=internal?'var(--ok-bg)':'var(--warn-bg)';msg=internal?'Correct: an internal fault gives a differential current far above the bias line.':mode==='inr'?'Wrong trip: inrush looks like an internal fault, and the 2nd harmonic is below the block setting (or blocking is off).':'Wrong trip: this fault is outside the zone, but the false differential current is above the threshold. Raise the slope, or check the CTs.'}
+else{d='STABLE';bg=internal?'var(--warn-bg)':'var(--ok-bg)';msg=internal?'Failure to trip: the internal fault current is too small for these settings. Lower I_s1 or the slopes, or add REF.':mode==='load'?'Healthy: only a small differential current from CT and tap mismatch, below the pickup.':mode==='inr'?'Below the characteristic: no trip.':'Correct: the false differential current from mismatch and CT errors stays below the bias line.'}
+$('dec').textContent=d;$('dec').style.background=bg;$('msg').textContent=msg;$('msg').style.background=bg;
+drawSL(i1,i2);drawPL(s,k1,k2,ib,id,over&&!blk)}
+function arrow(x1,x2,y,col,w,v){if(Math.abs(v)<.005)return'';const dir=Math.sign(x2-x1);return`<line x1="${x1}" y1="${y}" x2="${x2-dir*8}" y2="${y}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x2} ${y}l${-dir*12} -7v14z" fill="${col}"/>`}
+function drawSL(i1,i2){const y=84,mx=Math.max(Math.abs(i1),Math.abs(i2),.01),w=v=>2+5*Math.abs(v)/mx;
+let g=`<rect x="160" y="40" width="120" height="88" rx="12" fill="none" stroke="var(--b)" stroke-width="2" stroke-dasharray="6 5"/><text x="220" y="32" text-anchor="middle" style="fill:var(--b);font-weight:700">Protected zone</text>`;
+g+=`<line x1="20" y1="${y}" x2="420" y2="${y}" stroke="var(--bd)" stroke-width="6" stroke-linecap="round"/>`;
+g+=`<rect x="196" y="${y-22}" width="48" height="44" rx="6" fill="var(--card)" stroke="var(--fg)" stroke-width="2"/><text x="220" y="${y+5}" text-anchor="middle" style="font-weight:700">${mode==='inr'?'Tx':'87'}</text>`;
+[120,320].forEach((x,k)=>{g+=`<ellipse cx="${x}" cy="${y}" rx="10" ry="24" fill="none" stroke="var(--fg)" stroke-width="3"/><text x="${x}" y="${y+46}" text-anchor="middle" style="fill:var(--mut)">CT${k+1}</text>`});
+g+=arrow(i1>=0?30:150,i1>=0?150:30,y-36,'#d92d20',w(i1),i1)+`<text x="90" y="${y-48}" text-anchor="middle" style="fill:#d92d20;font-weight:700">I1 ${Math.abs(i1).toFixed(2)}</text>`;
+g+=arrow(i2>=0?410:290,i2>=0?290:410,y-36,'#ca8a04',w(i2),i2)+`<text x="350" y="${y-48}" text-anchor="middle" style="fill:#ca8a04;font-weight:700">I2 ${Math.abs(i2).toFixed(2)}</text>`;
+if(mode==='int1'||mode==='int2')g+=`<path d="M214 ${y+26}l10 16l-6 0l8 18l-18 -22l6 0l-6 -12z" fill="#facc15" stroke="#d92d20" stroke-width="1.5"/>`;
+if(mode==='ext'||mode==='sat')g+=`<path d="M396 ${y+26}l10 16l-6 0l8 18l-18 -22l6 0l-6 -12z" fill="#facc15" stroke="#d92d20" stroke-width="1.5"/><text x="400" y="${y+82}" text-anchor="middle" style="fill:var(--mut);font-size:12px">fault</text>`;
+g+=`<text x="20" y="190" style="fill:var(--mut);font-size:12px">Side 1 (source)</text><text x="420" y="190" text-anchor="end" style="fill:var(--mut);font-size:12px">Side 2</text>`;
+$('sl').innerHTML=g}
+function drawPL(s,k1,k2,ib,id,trip){const L=54,T=14,W=566,H=270,mx=Math.ceil(Math.max(4,ib*1.2,id*1.15)),X=v=>L+v/mx*W,Y=v=>T+H-v/mx*H;
+let g='';for(let v=0;v<=mx;v+=mx>10?2:1){g+=`<line x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${T+H}" stroke="var(--bd)"/><text x="${X(v)}" y="${T+H+16}" text-anchor="middle">${v}</text><line x1="${L}" y1="${Y(v)}" x2="${L+W}" y2="${Y(v)}" stroke="var(--bd)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`}
+const pts=[];for(let i=0;i<=200;i++){const b=mx*i/200;pts.push([X(b),Y(Math.min(thr(b,s,k1,k2),mx))])}
+const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+g+=`<path d="${line}L${X(mx)} ${Y(mx)}L${X(0)} ${Y(mx)}Z" fill="#d92d20" opacity=".08"/><path d="${line}" class="st" stroke="#d92d20"/>`;
+g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(Math.min(mx,mx/2))}" y2="${Y(mx)}" stroke="var(--mut)" stroke-dasharray="4 4"/><text x="${X(mx/2)-6}" y="${Y(mx)+16}" text-anchor="end" style="fill:var(--mut);font-size:11px">internal fault, one end (I_d = 2 I_b)</text>`;
+g+=`<text x="${X(mx*.06)}" y="${Y(mx*.9)}" style="fill:#d92d20;font-weight:700">TRIP region</text><text x="${X(mx*.62)}" y="${Y(mx*.12)}" style="fill:var(--mut);font-weight:700">RESTRAIN region</text>`;
+const px=X(Math.min(ib,mx)),py=Y(Math.min(id,mx));g+=`<circle cx="${px}" cy="${py}" r="8" fill="${trip?'#d92d20':'#2563eb'}" stroke="var(--bg)" stroke-width="2"/>`;
+g+=`<text x="${L+W/2}" y="${T+H+34}" text-anchor="middle">Bias current I_b (pu)</text><text transform="translate(14 ${T+H/2}) rotate(-90)" text-anchor="middle">Differential current I_d (pu)</text>`;
+$('pl').innerHTML=g}
+['F','mm','sat','h2','is1','k1','k2','hb'].forEach(i=>$(i).oninput=upd);
+document.querySelectorAll('#sc button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('F').value=DEF[mode];$('mm').value=DMM[mode];document.querySelectorAll('#sc button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});upd()});
+upd();
+</script></body></html>

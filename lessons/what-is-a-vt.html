@@ -11,10 +11,10 @@
 @media(prefers-color-scheme:dark){.pr.r{color:#f0645a}.pr.y{color:#eab308}.pr.b{color:#5b8ff5}}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 0}.kpi>div{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}.kpi small{color:var(--mut);display:block;font-size:12px}.kpi b{font-size:19px}
 .msg{padding:10px 12px;border-radius:10px;font-weight:600;font-size:15px;margin-top:12px}
-.vec{transition:all .35s ease}@media(prefers-reduced-motion:reduce){.vec{transition:none}}</style></head>
+.hide{display:none}.ctl input[type=range]{width:100%}.ctl output{color:var(--fg);font-weight:700}.vt.rl td,.vt.rl th{text-align:left}.vec{transition:all .35s ease}@media(prefers-reduced-motion:reduce){.vec{transition:none}}</style></head>
 <body data-root="../"><div id="hd"></div><main class="w"><p class="eyebrow">Lesson 2 · Measurement</p><h1>What is a VT and how does it work?</h1>
 <p class="lead">A relay cannot be wired straight to a 33 kV busbar. A <b>voltage transformer (VT)</b>, also called a potential transformer (PT), gives it a small, safe copy of the system voltage: usually <b>110 V</b> between phases (63.5 V phase to earth) in IEC countries, or 120 V in North America.</p>
-<div class="box key"><span class="t">In short</span><ul><li>A VT is a ratio device: a 33 kV / 110 V VT divides every voltage by 300.</li><li>It behaves as a <b>voltage source</b>, the opposite of a CT. An open secondary is harmless; a <b>short circuit</b> on the secondary is the dangerous fault, so VT secondaries are protected by fuses or miniature circuit breakers.</li><li>Distance, directional, under/overvoltage and synchronising functions all depend on it. If the VT voltage is lost, those functions can trip wrongly, so relays supervise it.</li></ul></div>
+<div class="box key"><span class="t">In short</span><ul><li>A VT is a ratio device: a 33 kV / 110 V VT divides every voltage by 300.</li><li>It behaves as a <b>voltage source</b>, the opposite of a CT. An open secondary is harmless; a <b>short circuit</b> on the secondary is the dangerous fault, so VT secondaries are protected by fuses or miniature circuit breakers.</li><li>Distance, directional, under- and overvoltage and synchronising functions all depend on it. If the VT voltage is lost, those functions can trip wrongly, so relays supervise it.</li></ul></div>
 <div class="box warn"><span class="t">⚠ Safety: never short a VT secondary, and beware of back-feeding</span><ul><li>A short on the secondary draws a very large current from the VT and can destroy it or start a fire. Keep the secondary fuses or MCBs in place.</li><li>A VT works in both directions. Voltage injected into the secondary while it is still connected appears at full system voltage on the primary. Before injecting a test voltage, remove the secondary fuses or open the links that connect the VT to the circuit under test.</li></ul></div>
 
 <h2>How it works, in plain words</h2>
@@ -41,6 +41,13 @@
 </ol>
 <p>Accuracy class matters too. Metering VTs use classes such as 0.2 and 0.5 (percentage voltage error at rated voltage). Protection VTs use <b>3P</b> or <b>6P</b>, which must hold their accuracy from 5% of rated voltage up to the rated voltage factor, because protection must keep working when voltage collapses during a fault.</p>
 
+<h2>Sequence components in one minute</h2>
+<p>Numerical relays rarely look at the three phase voltages directly. They split them into three <b>sequence components</b>, because each one points to a different kind of trouble:</p>
+<div class="tw"><table><tr><th>Component</th><th>Formula (a = 1∠120°)</th><th>What it tells the relay</th></tr>
+<tr><td><b>V<sub>1</sub></b> positive sequence</td><td>(V<sub>R</sub> + a V<sub>Y</sub> + a² V<sub>B</sub>) / 3</td><td>The normal, balanced voltage. Equal to the phase voltage on a healthy system.</td></tr>
+<tr><td><b>V<sub>2</sub></b> negative sequence</td><td>(V<sub>R</sub> + a² V<sub>Y</sub> + a V<sub>B</sub>) / 3</td><td>Unbalance between the phases: any unbalanced fault, or a missing VT phase.</td></tr>
+<tr><td><b>V<sub>0</sub></b> zero sequence</td><td>(V<sub>R</sub> + V<sub>Y</sub> + V<sub>B</sub>) / 3</td><td>Involvement of earth. The broken delta measures 3V<sub>0</sub> directly.</td></tr></table></div>
+<p>Two results are worth remembering. An earth fault on an isolated system shifts all three phase voltages by the same amount, so it produces V<sub>0</sub> but <b>no V<sub>2</sub></b>. A phase-to-phase fault produces V<sub>2</sub> but <b>no V<sub>0</sub></b>, so the broken delta cannot see it.</p>
 <h2>Worked example</h2>
 <p>A 33 kV system with an isolated neutral has a VT with ratio <b>33 000/√3 : 110/√3 : 110/3 V</b> (primary : star winding : broken-delta winding). An earth fault occurs on the R phase.</p>
 <ol class="steps">
@@ -52,22 +59,46 @@
 <li><b>Rating check:</b> the Y and B primary windings now carry √3 times their rated voltage for as long as the fault stays. This VT needs a rated voltage factor of 1.9, with a time rating long enough to find and clear the fault.</li>
 </ol>
 
-<h2>VT phasor simulator</h2><p>Pick a system voltage and a scenario. The arrows are the secondary phase-to-earth voltages; the dashed triangle joins their tips, so its sides are the phase-to-phase voltages. Compare the two earth-fault cases, then try the blown fuse and check what the broken delta says.</p>
+<h2>Metering VTs: the lead drop matters</h2>
+<p>Protection VTs care about following the voltage during faults. Metering VTs care about small errors at normal voltage, where the voltage drop in the secondary leads can be larger than the VT’s own error.</p>
+<ol class="steps">
+<li><b>Burden current:</b> meters drawing 25 VA per phase at 63.5 V take <span class="eq">25 / 63.5 ≈ 0.39 A</span>.</li>
+<li><b>Lead resistance:</b> 100 m loop (out and back) of 2.5 mm² copper: <span class="eq">100 × 0.0172 / 2.5 ≈ 0.69 Ω</span>.</li>
+<li><b>Voltage drop:</b> <span class="eq">0.39 × 0.69 ≈ 0.27 V</span>, which is <span class="eq">0.27 / 63.5 ≈ 0.43%</span>. That alone is more than twice the error allowed for a class 0.2 VT.</li>
+<li><b>Fixes:</b> larger cable, a meter closer to the VT, lower-burden meters, or a separate VT winding just for metering.</li>
+</ol>
+<h2>Commissioning checks an expert never skips</h2>
+<ol>
+<li><b>Insulation resistance</b> of the secondary wiring, with the VT disconnected.</li>
+<li><b>Ratio and polarity</b> of every winding, including the broken delta.</li>
+<li><b>Single earth point</b> on each secondary circuit, and the fuses or MCBs in the right places.</li>
+<li><b>After energising:</b> measure each phase to earth (about 63.5 V), each phase to phase (about 110 V), the phase sequence (R-Y-B), and the broken delta (close to zero).</li>
+<li><b>Phasing check</b> against a known reference VT before paralleling or synchronising two supplies.</li>
+<li><b>VT supervision test:</b> remove one VT fuse with the relay in service and confirm the distance and directional elements are blocked and an alarm is given.</li>
+</ol>
+<h2>VT phasor simulator</h2><p>Choose how the system is earthed and a scenario. The coloured arrows are the secondary phase-to-earth voltages, the dashed triangle joins their tips (its sides are the phase-to-phase voltages), and the black dot is the system neutral. On the isolated system, raise the fault resistance and watch the neutral slide along its semicircle.</p>
 <div class="sim">
 <div class="ctl">
 <div><label for="sv">System voltage and VT ratio</label><select id="sv"><option value="11">11 kV · 11 000/√3 : 110/√3 : 110/3 V</option><option value="33" selected>33 kV · 33 000/√3 : 110/√3 : 110/3 V</option><option value="132">132 kV · 132 000/√3 : 110/√3 : 110/3 V</option></select></div>
-<div style="grid-column:1/-1"><span class="lb" id="scl">Scenario</span><div class="seg" id="sc" role="group" aria-labelledby="scl"><button data-m="ok" class="on" aria-pressed="true">Healthy</button><button data-m="sef" aria-pressed="false">R-earth fault, solidly earthed</button><button data-m="ief" aria-pressed="false">R-earth fault, isolated neutral</button><button data-m="fuse" aria-pressed="false">R-phase VT fuse blown</button></div></div></div>
+<div><label for="ea">System earthing</label><select id="ea"><option value="solid">Solidly earthed</option><option value="iso" selected>Isolated neutral</option></select></div>
+<div style="grid-column:1/-1"><span class="lb" id="scl">Scenario</span><div class="seg" id="sc" role="group" aria-labelledby="scl"><button data-m="ok" class="on" aria-pressed="true">Healthy</button><button data-m="ef" aria-pressed="false">R-earth fault</button><button data-m="pp" aria-pressed="false">R-Y fault</button><button data-m="fuse" aria-pressed="false">R-phase VT fuse blown</button><button data-m="rev" aria-pressed="false">Broken-delta winding reversed</button></div></div>
+<div id="rfw"><label for="rf">Fault resistance: <output id="rfv"></output></label><input id="rf" type="range" min="0" max="20000" step="100" value="0"></div>
+<div id="icw"><label for="ic">Capacitive earth-fault current of the network: <output id="icv"></output></label><input id="ic" type="range" min="5" max="100" step="5" value="20"></div>
+</div>
 <div class="vg"><div class="ph"><svg id="pv" viewBox="0 0 400 380" role="img" aria-label="Phasor diagram of the VT secondary phase-to-earth voltages"></svg></div>
 <div><table class="vt"><thead><tr><th>Phase to earth</th><th>Primary</th><th>Secondary</th></tr></thead><tbody id="tb"></tbody></table>
-<div class="kpi"><div><small>Phase to phase (R-Y / Y-B / B-R)</small><b id="kl"></b></div><div><small>Broken-delta voltage</small><b id="kb"></b></div><div><small>Residual 3V<sub>0</sub> the relay calculates from the star winding</small><b id="kr"></b></div></div></div></div>
+<div class="kpi"><div><small>Phase to phase (R-Y / Y-B / B-R)</small><b id="kl"></b></div><div><small>Broken-delta voltage (3V<sub>0</sub>)</small><b id="kb"></b></div><div><small>Sequence V<sub>1</sub> / V<sub>2</sub> / V<sub>0</sub></small><b id="ks"></b></div><div><small id="kfl">Earth-fault current</small><b id="kf"></b></div></div></div></div>
+<h3 style="margin-top:16px">What the relay decides</h3>
+<div class="tw"><table class="vt rl"><thead><tr><th>Element</th><th>Setting used here</th><th>Status</th></tr></thead><tbody id="rl"></tbody></table></div>
 <div class="msg" id="msg" role="status" aria-live="polite"></div>
 </div>
 <h2>What you are seeing</h2>
-<p><b>Healthy:</b> three equal arrows 120° apart, 63.5 V each, with 110 V between their tips. The phases add up to zero, so both residual readings are zero.</p>
-<p><b>Solidly earthed fault:</b> the R arrow collapses and Y and B stay put. The three no longer add up to zero, so a residual voltage appears. Directional earth-fault relays use it as their reference.</p>
-<p><b>Isolated-neutral fault:</b> the whole triangle slides so that earth sits on the R corner. Y and B grow to 110 V, the triangle itself does not change size, and the broken delta reads its full 110 V.</p>
-<p><b>Blown VT fuse:</b> the relay sees R at zero, exactly as in the solidly earthed fault, but the power system is healthy. The broken delta, on its own fuse, still reads zero, and there is no residual current. That mismatch is what VT supervision looks for.</p>
-
+<p><b>Healthy:</b> three equal arrows 120° apart, 63.5 V each, with 110 V between their tips. V<sub>2</sub> and V<sub>0</sub> are zero, and nothing picks up.</p>
+<p><b>Earth fault, solidly earthed:</b> the R arrow collapses and Y and B stay put. V<sub>2</sub> and V<sub>0</sub> both appear, together with a large fault current, so the undervoltage and residual overvoltage elements pick up and VT supervision correctly stays quiet.</p>
+<p><b>Earth fault, isolated:</b> the whole triangle slides so that earth moves towards the R corner. The line voltages and V<sub>2</sub> do not change, so loads keep running, but Y and B rise towards 110 V and the broken delta sees 3V<sub>0</sub>. With fault resistance the neutral stops part-way along a semicircle, so a high-resistance fault gives only a small residual voltage: that is the sensitivity limit of 59N.</p>
+<p><b>R-Y fault:</b> R and Y meet half-way, B is unchanged. There is V<sub>2</sub> but no V<sub>0</sub>, so the broken delta reads zero. Earth is not involved.</p>
+<p><b>Blown VT fuse:</b> the star winding looks just like the solid earth fault, but there is no fault current and the broken delta, on its own fuse, reads zero. V<sub>2</sub> without I<sub>2</sub> is exactly what VT supervision looks for.</p>
+<p><b>Reversed broken-delta winding:</b> the power system is healthy, yet the open corner shows a standing 73 V and the 59N element alarms. The star winding is unaffected.</p>
 <h2>Common mistakes</h2>
 <ul>
 <li><b>Shorting the secondary</b> with a test lead or a wiring slip while the VT is live.</li>
@@ -83,38 +114,60 @@
 <details><summary>2. Why do VT secondaries have fuses, while CT secondaries never do?</summary><p>A VT is a voltage source, so a short circuit is its dangerous fault and a fuse protects against it. A CT is a current source: a fuse that blew would open the CT secondary and create dangerously high voltage.</p></details>
 <details><summary>3. A distance relay suddenly sees zero volts on one phase, but the phase currents have not changed. What should it do?</summary><p>Block its distance and other voltage-dependent elements. Zero voltage without any change in current points to a VT fuse or wiring failure, not a power system fault. That is the job of VT supervision.</p></details>
 <details><summary>4. On a healthy isolated 33 kV system, the broken delta reads about 73 V. What would you suspect?</summary><p>One of the three broken-delta windings is connected the wrong way round. A correctly wired broken delta reads close to zero on a healthy system.</p></details>
+<details><summary>5. Why can VT supervision use negative-sequence voltage without being fooled by an earth fault on an isolated system?</summary><p>An isolated-system earth fault shifts all three phase voltages by the same amount, so it creates zero-sequence voltage but no negative-sequence voltage. A blown VT fuse creates both, with no negative-sequence current.</p></details>
+<details><summary>6. A 59N element on an isolated system does not pick up for a fault through a few thousand ohms. Why?</summary><p>With high fault resistance the neutral moves only part-way towards the faulted phase, so the residual voltage is small. The more capacitive current the network has, the less resistance it takes to hide a fault.</p></details>
 
-<div class="box tip"><span class="t">Limits of this model</span>Steady-state phasors only, with the fault right at the VT and no fault resistance. It ignores source and load impedance, CVT transients and ferroresonance, and on the solidly earthed system it keeps the healthy phases at exactly normal voltage.</div>
+<div class="box tip"><span class="t">Limits of this model</span>Steady-state phasors only, with the fault right at the VT. It ignores source and load impedance, CVT transients and ferroresonance. On the solidly earthed system the faulted phase falls to exactly zero and the healthy phases stay at exactly normal voltage; the R-Y fault assumes equal positive- and negative-sequence source impedance. Relay settings are typical values chosen for the demonstration.</div>
 <div class="nextprev"><a class="btn o" href="what-is-a-ct.html">← Previous: What is a CT?</a><a class="btn" href="idmt-curves.html">Next: IDMT curves and grading →</a><a class="btn o" href="../index.html">All lessons</a></div>
 </main><div id="ft"></div><script src="../site.js"></script>
 <script>
 const $=i=>document.getElementById(i),S3=Math.sqrt(3),VS=110/S3,VBD=110/3;
-const pol=d=>[Math.cos(d*Math.PI/180),Math.sin(d*Math.PI/180)],add=(p,q)=>[p[0]+q[0],p[1]+q[1]],sub=(p,q)=>[p[0]-q[0],p[1]-q[1]],mag=p=>Math.hypot(p[0],p[1]);
-const N={R:pol(90),Y:pol(-30),B:pol(210)},COL={R:'#d92d20',Y:'#ca8a04',B:'#2563eb'};let mode='ok';
-function sys(){const R=N.R,Y=N.Y,B=N.B;
-if(mode==='sef')return{p:{R:[0,0],Y,B},s:{R:[0,0],Y,B}};
-if(mode==='ief'){const p={R:[0,0],Y:sub(Y,R),B:sub(B,R)};return{p,s:p}}
-if(mode==='fuse')return{p:{R,Y,B},s:{R:[0,0],Y,B}};
-return{p:{R,Y,B},s:{R,Y,B}}}
-const MSG={ok:['Balanced: 63.5 V phase to earth, 110 V phase to phase, no residual voltage.','var(--ok-bg)'],
-sef:['R collapses and Y and B stay near normal. A residual voltage appears, which earth-fault and directional earth-fault elements use.','var(--tip-bg)'],
-ief:['Earth has moved to the R corner. Y and B rise to 110 V (√3 × normal), line voltages are unchanged, and the broken delta reads the full 110 V. The VT must be rated for a voltage factor of 1.9.','var(--warn-bg)'],
-fuse:['The relay sees R at 0 V, as in an earth fault, yet the broken delta reads 0 V and there is no residual current. VT supervision should block distance, directional and undervoltage elements.','var(--warn-bg)']};
-function upd(){const U=+$('sv').value,{p,s}=sys(),pe=U/S3;
-$('tb').innerHTML=['R','Y','B'].map(k=>`<tr><td><span class="pr ${k.toLowerCase()}">${k}</span></td><td>${(mag(p[k])*pe).toFixed(U<20?2:1)} kV</td><td><b>${(mag(s[k])*VS).toFixed(1)} V</b></td></tr>`).join('');
-const ll=[sub(s.R,s.Y),sub(s.Y,s.B),sub(s.B,s.R)].map(v=>(mag(v)*VS).toFixed(0));$('kl').textContent=ll.join(' / ')+' V';
-const sp=add(add(p.R,p.Y),p.B),ss=add(add(s.R,s.Y),s.B);$('kb').textContent=(mag(sp)*VBD).toFixed(1)+' V';$('kr').textContent=(mag(ss)*VS).toFixed(1)+' V';
-$('msg').textContent=MSG[mode][0];$('msg').style.background=MSG[mode][1];draw(s)}
-function draw(s){const cx=200,cy=200,k=92,P=v=>[cx+v[0]*k,cy-v[1]*k];
+const C=(r,i)=>[r,i],pol=d=>C(Math.cos(d*Math.PI/180),Math.sin(d*Math.PI/180)),add=(p,q)=>C(p[0]+q[0],p[1]+q[1]),sub=(p,q)=>C(p[0]-q[0],p[1]-q[1]),mul=(p,q)=>C(p[0]*q[0]-p[1]*q[1],p[0]*q[1]+p[1]*q[0]),sc=(p,k)=>C(p[0]*k,p[1]*k),mag=p=>Math.hypot(p[0],p[1]);
+const E={R:pol(90),Y:pol(-30),B:pol(210)},A=pol(120),A2=pol(240),COL={R:'#d92d20',Y:'#ca8a04',B:'#2563eb'};let mode='ok';
+function sys(){const iso=$('ea').value==='iso',U=+$('sv').value,Vph=U*1000/S3,Ief=+$('ic').value,Rf=+$('rf').value;
+let p={...E},n=C(0,0),If=0,i2=false,i0=false;
+if(mode==='ef'){if(iso){const x=Rf*Ief/Vph,den=1+x*x;n=mul(sc(E.R,-1),C(1/den,-x/den));p={R:add(E.R,n),Y:add(E.Y,n),B:add(E.B,n)};If=Ief*mag(n);i0=true}
+ else{p={R:C(0,0),Y:E.Y,B:E.B};If=Infinity;i0=true;i2=true}}
+if(mode==='pp'){const m=sc(add(E.R,E.Y),.5);p={R:m,Y:m,B:E.B};i2=true;If=-1}
+const s={...p};if(mode==='fuse')s.R=C(0,0);
+const bd=mode==='rev'?add(add(p.R,p.Y),sc(p.B,-1)):add(add(p.R,p.Y),p.B);
+const v1=sc(add(add(s.R,mul(A,s.Y)),mul(A2,s.B)),1/3),v2=sc(add(add(s.R,mul(A2,s.Y)),mul(A,s.B)),1/3),v0=sc(add(add(s.R,s.Y),s.B),1/3);
+return{p,s,n,bd,v1:mag(v1),v2:mag(v2),v0:mag(v0),If,i2,i0,iso,U}}
+const lamp=(on,txt)=>`<td style="font-weight:700;color:${on?'var(--r)':'var(--grn)'}">${on?'● ':'○ '}${txt}</td>`;
+function upd(){const r=sys(),pe=r.U/S3,efm=mode==='ef';
+$('rfw').classList.toggle('hide',!(efm&&r.iso));$('icw').classList.toggle('hide',!(efm&&r.iso));
+$('rfv').textContent=(+$('rf').value).toLocaleString()+' Ω';$('icv').textContent=$('ic').value+' A';
+$('tb').innerHTML=['R','Y','B'].map(k=>`<tr><td><span class="pr ${k.toLowerCase()}">${k}</span></td><td>${(mag(r.p[k])*pe).toFixed(r.U<20?2:1)} kV</td><td><b>${(mag(r.s[k])*VS).toFixed(1)} V</b></td></tr>`).join('');
+$('kl').textContent=[sub(r.s.R,r.s.Y),sub(r.s.Y,r.s.B),sub(r.s.B,r.s.R)].map(v=>(mag(v)*VS).toFixed(0)).join(' / ')+' V';
+$('kb').textContent=(mag(r.bd)*VBD).toFixed(1)+' V';$('ks').textContent=[r.v1,r.v2,r.v0].map(v=>(v*VS).toFixed(1)).join(' / ')+' V';
+$('kfl').textContent=mode==='pp'?'Fault current':'Earth-fault current';
+$('kf').textContent=r.If===Infinity?'large (kA)':r.If===-1?'large (kA)':r.If>0?r.If.toFixed(1)+' A':'none';
+const ph=['R','Y','B'].map(k=>mag(r.s[k])),uv=ph.some(v=>v<.8),ov=ph.some(v=>v>1.2),bdV=mag(r.bd)*VBD,n59=bdV>11,vts=r.v2>.1&&!r.i2;
+$('rl').innerHTML=`<tr><td>27 undervoltage</td><td>any phase below 80% (50.8 V)</td>${lamp(uv&&!vts,uv?(vts?'blocked by VTS':'operated'):'normal')}</tr>
+<tr><td>59 overvoltage, phase to earth</td><td>any phase above 120% (76.2 V)</td>${lamp(ov,ov?'operated':'normal')}</tr>
+<tr><td>59N residual overvoltage</td><td>broken delta above 10% (11 V)</td>${lamp(n59,n59?'operated':'normal')}</tr>
+<tr><td>VT supervision</td><td>V<sub>2</sub> above 10% with no I<sub>2</sub></td>${lamp(vts,vts?'VT failure: block 21, 67, 27':'healthy')}</tr>`;
+let m,bg;
+if(mode==='ok'){m='Balanced: 63.5 V phase to earth, 110 V phase to phase, no V2 or V0.';bg='var(--ok-bg)'}
+else if(mode==='ef'&&!r.iso){m='Solid earth fault: R collapses, V2 and V0 appear with a large fault current. 27 and 59N operate; VT supervision stays healthy because I2 is present.';bg='var(--tip-bg)'}
+else if(mode==='ef'){const x=+$('rf').value;m=x===0?'Solid earth fault on an isolated system: earth moves to the R corner, Y and B rise to 110 V, the broken delta reads 110 V, but V2 stays zero and the line voltages are unchanged. The VT needs a voltage factor of 1.9.':
+ 'Earth fault through '+x.toLocaleString()+' Ω: the neutral has moved only part-way, so the broken delta reads '+bdV.toFixed(1)+' V'+(n59?'.':', below the 59N setting: this high-resistance fault goes undetected.');bg=n59?'var(--warn-bg)':'var(--tip-bg)'}
+else if(mode==='pp'){m='R-Y fault: R and Y meet half-way. V2 appears but V0 does not, so the broken delta reads zero and 59N cannot see this fault.';bg='var(--tip-bg)'}
+else if(mode==='fuse'){m='The relay sees R at 0 V and a V2 of 21 V, but there is no fault current: VT supervision operates and blocks the voltage-dependent elements. The broken delta still reads 0 V.';bg='var(--warn-bg)'}
+else{m='A healthy system, yet the broken delta reads about 73 V because one winding is reversed. The 59N element alarms with no fault on the network.';bg='var(--warn-bg)'}
+$('msg').textContent=m;$('msg').style.background=bg;draw(r)}
+function draw(r){const s=r.s,cx=200,cy=190,k=92,P=v=>[cx+v[0]*k,cy-v[1]*k];
 let g=`<defs>${['R','Y','B'].map(n=>`<marker id="m${n}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${COL[n]}"/></marker>`).join('')}</defs>`;
 g+=`<circle cx="${cx}" cy="${cy}" r="${k}" fill="none" stroke="var(--bd)" stroke-dasharray="3 4"/><circle cx="${cx}" cy="${cy}" r="${k*S3}" fill="none" stroke="var(--bd)" stroke-dasharray="3 4"/>`;
 g+=`<text x="${cx+k*.71+4}" y="${cy-k*.71-4}" style="fill:var(--mut);font-size:11px">63.5 V</text><text x="${cx+k*S3*.71+4}" y="${cy-k*S3*.71-4}" style="fill:var(--mut);font-size:11px">110 V</text>`;
+if(mode==='ef'&&r.iso){let d='';for(let i=0;i<=60;i++){const x=Math.tan(i/60*Math.PI/2*.999),den=1+x*x,v=mul(sc(E.R,-1),C(1/den,-x/den)),q=P(v);d+=(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}g+=`<path d="${d}" fill="none" stroke="var(--mut)" stroke-dasharray="2 4" stroke-width="1.5"/>`}
 const t=['R','Y','B'].map(n=>P(s[n]));g+=`<path class="vec" d="M${t[0]}L${t[1]}L${t[2]}Z" fill="none" stroke="var(--mut)" stroke-dasharray="6 5" stroke-width="1.5"/>`;
 ['R','Y','B'].forEach(n=>{const e=P(s[n]),m=mag(s[n]);if(m>.02)g+=`<line class="vec" x1="${cx}" y1="${cy}" x2="${e[0].toFixed(1)}" y2="${e[1].toFixed(1)}" stroke="${COL[n]}" stroke-width="4" stroke-linecap="round" marker-end="url(#m${n})"/>`;
-const u=m>.02?[s[n][0]/m,s[n][1]/m]:N[n],l=P([s[n][0]+u[0]*.2,s[n][1]+u[1]*.2]);g+=`<text x="${l[0].toFixed(1)}" y="${(l[1]+5).toFixed(1)}" text-anchor="middle" style="fill:${COL[n]};font-weight:800;font-size:16px">${n}${m<=.02?' = 0':''}</text>`});
-g+=`<circle cx="${cx}" cy="${cy}" r="5" fill="var(--fg)"/><text x="${cx+10}" y="${cy+20}" style="fill:var(--mut);font-size:12px">earth</text>`;
+const u=m>.02?[s[n][0]/m,s[n][1]/m]:E[n],off=mode==='pp'&&n!=='B'?(n==='R'?-.22:.22):0,l=P([s[n][0]+u[0]*.2+off,s[n][1]+u[1]*.2]);g+=`<text x="${l[0].toFixed(1)}" y="${(l[1]+5).toFixed(1)}" text-anchor="middle" style="fill:${COL[n]};font-weight:800;font-size:16px">${n}${m<=.02?' = 0':''}</text>`});
+const nn=P(mode==='fuse'?C(0,0):r.n);if(mode!=='fuse')g+=`<circle class="vec" cx="${nn[0].toFixed(1)}" cy="${nn[1].toFixed(1)}" r="5" fill="none" stroke="var(--fg)" stroke-width="2.5"/>`;
+g+=`<circle cx="${cx}" cy="${cy}" r="4" fill="var(--fg)"/><text x="${cx+10}" y="${cy+20}" style="fill:var(--mut);font-size:12px">earth</text><text x="12" y="372" style="fill:var(--mut);font-size:11px">● earth   ○ system neutral</text>`;
 $('pv').innerHTML=g}
-$('sv').oninput=upd;
+['sv','ea','rf','ic'].forEach(i=>$(i).oninput=upd);
 document.querySelectorAll('#sc button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#sc button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});upd()});
 upd();
 </script></body></html>
