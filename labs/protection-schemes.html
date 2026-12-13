@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protection scheme simulator: trip, close, lockout and breaker failure circuits</title>
+<meta name="description" content="Learn protection control schemes step by step with standard IEC symbols: trip circuit, closing circuit, lockout relay 86, trip circuit supervision and breaker failure 50BF. Operate the scheme and watch current flow through the DC schematic."><link rel="canonical" href="https://simryb.com/labs/protection-schemes"><link rel="stylesheet" href="../style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>.exs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.exs button{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:9px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer;text-align:left}.exs button small{display:block;color:var(--mut);font-size:12px}.exs button.on{background:#2563eb;border-color:#2563eb;color:#fff}.exs button.on small{color:#dbe6ff}
+.lab{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}.lab svg{display:block;color:var(--fg)}svg text{fill:currentColor;stroke:none;font:12px system-ui}
+.pane{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:6px;margin-top:10px;overflow-x:auto}.pane svg{width:100%;height:auto;min-width:560px}.pane.sl svg{min-width:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.acts button{border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:9px;padding:8px 12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}.acts button.pri{background:#2563eb;border-color:#2563eb;color:#fff}.acts button.dan{background:#c0261b;border-color:#c0261b;color:#fff}
+.wi{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:15px}.wi label{cursor:pointer}.wi b{color:var(--mut);font-size:13px;width:100%}
+.stat{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:14px;color:var(--mut)}.stat select{padding:5px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit;font-size:14px}.clock{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--fg)}
+.log{margin-top:10px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;font-size:14px;max-height:220px;overflow:auto}.log ol{margin:0;padding-left:0;list-style:none}.log li{padding:3px 0;border-bottom:1px dashed var(--bd)}.log li:last-child{border-bottom:0}.log time{display:inline-block;min-width:70px;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--mut)}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}.leg>div{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font-size:14px}.leg svg{flex:none}
+.live{stroke:#d92d20}.weak{stroke:#d97706}</style></head>
+<body data-root="../"><div id="hd"></div><main class="w"><p class="eyebrow">Lab · Protection and control</p><h1>Protection scheme simulator</h1>
+<p class="lead">A protection relay only decides. The <b>control scheme</b> does the work: DC wiring from the substation battery that carries the relay’s decision to the circuit breaker. This lab lets you operate real scheme examples, drawn with standard IEC symbols, and watch the current flow.</p>
+<div class="box key"><span class="t">How to read the diagrams</span><ul><li>The top line is the battery <b>+</b>, the bottom line is <b>−</b>. Each vertical path between them is one circuit.</li><li>A path is live (<span style="color:#d92d20;font-weight:700">red</span>) only when every contact in it is closed; then the coil at the bottom of the path operates.</li><li>As on any standard schematic, contacts are drawn in their <b>normal state</b>: relays de-energised, push-buttons released, breaker open. A breaker auxiliary contact marked <b>52a</b> is open when the breaker is open and closes with it; <b>52b</b> does the opposite. While the simulation runs, a contact that has moved from its normal state is drawn in its new position with a <span style="color:var(--blue,#2563eb);font-weight:700">blue ring</span> around it.</li><li>Labels give the reference designation (such as −Q1 for the breaker), the ANSI device number, and what the part does.</li></ul></div>
+
+<h2 id="lab">Choose an example</h2>
+<div class="exs" id="exs" role="tablist"></div>
+<div class="lab">
+<p id="intro" style="margin:2px 0 6px"></p>
+<div class="pane sl"><svg id="sl" viewBox="0 0 720 120" role="img" aria-label="Single-line diagram of the protected circuit"></svg></div>
+<div class="pane"><svg id="dc" role="img" aria-label="DC control schematic"></svg></div>
+<div class="acts" id="acts"></div>
+<div class="wi" id="wi"></div>
+<div class="stat"><span>Time since your last action: <span class="clock" id="clk">0 ms</span></span><label>Speed <select id="spd"><option value="0.1">Slow motion (1/10)</option><option value="0.25">1/4</option><option value="1">Real time</option></select></label></div>
+<div class="log" aria-live="polite"><ol id="log"></ol></div>
+</div>
+<div id="try"></div>
+
+<h2>Symbols used</h2>
+<p>Symbols follow the style of IEC 60617, drawn for vertical current paths.</p>
+<div class="leg" id="leg"></div>
+
+<h2>Why each part is there</h2>
+<ul>
+<li><b>Breaker auxiliary contact 52a in the trip circuit:</b> a trip coil is designed for a short pulse. The 52a contact opens as soon as the breaker opens, so the coil is not left energised and the relay’s contact does not have to break the coil current.</li>
+<li><b>52b in the closing circuit:</b> the same idea for the closing coil, which is switched off once the breaker has closed.</li>
+<li><b>Lockout relay 86:</b> after a serious fault, such as inside a transformer, the scheme must not allow the breaker to be closed again until someone has inspected the plant and reset the lockout by hand.</li>
+<li><b>Trip circuit supervision:</b> a broken trip-coil wire is invisible until the next fault, when the breaker would fail to trip. Supervision passes a small current through the trip circuit all the time and raises an alarm if it stops.</li>
+<li><b>Breaker failure (50BF):</b> if the breaker does not clear the fault, the upstream breakers are tripped after a short delay, so the fault is still cleared, with a larger part of the network switched off.</li>
+</ul>
+
+<div class="box tip"><span class="t">Limits of this model</span>Fixed example circuits, not a free-form editor. Times are typical round figures: 300 ms for the overcurrent relay, 30 ms for the differential relay, 50 ms breaker opening, 80 ms closing, 150 ms breaker-failure timer. Anti-pumping, spring charging, the breaker’s own interlocks, DC supply supervision and the current drawn by each coil are not modelled. Reference designations are simplified examples.</div>
+<div class="nextprev"><a class="btn o" href="/lessons/idmt-curves">Lesson: IDMT curves</a><a class="btn o" href="/lessons/differential-protection">Lesson: Differential protection</a><a class="btn o" href="/#tools">All tools</a></div>
+</main><div id="ft"></div><script src="../site.js"></script>
+<script>
+const $=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion: reduce)');
+/* ---------- element factories ---------- */
+const NO=(op,tag,fn,txt,o={})=>({t:'no',op,tag,fn,txt,...o}),NC=(op,tag,fn,txt,o={})=>({t:'nc',op,tag,fn,txt,...o});
+const COIL=(id,tag,fn,txt,o={})=>({t:'coil',id,tag,fn,txt,...o}),LAMP=(id,tag,txt)=>({t:'lamp',id,tag,txt,weak:1}),RES=(tag,txt)=>({t:'res',tag,txt,weak:1});
+const RELAY_OP=s=>s.f1,Q1A=s=>s.q1,Q0A=s=>s.q0;
+/* ---------- examples ---------- */
+const EX=[
+{id:'trip',name:'1. Trip circuit',lvl:'Beginner',relay:{fn:'51',d:300,txt:'overcurrent relay'},bf:false,
+intro:'The simplest scheme: when the overcurrent relay decides to trip, its output contact closes and connects the breaker’s trip coil to the battery.',
+rungs:[[NO(RELAY_OP,'−F1','51','relay trip contact'),NO(Q1A,'−Q1','52a','breaker aux. contact'),COIL('y1','−Q1 −Y1','','trip coil')]],
+acts:['fault','reset'],wi:['wire','dc'],
+tryit:['Press <b>Apply fault</b>. Fault current flows through the CT and the 51 relay starts timing.','After 300 ms the 51 contact closes. Current flows from + through the 51 contact, the closed 52a contact and the trip coil to −.','50 ms later the breaker opens. The 52a contact opens with it and switches off the trip-coil current, and the relay resets because the fault current has stopped.','<b>What if:</b> tick <i>Trip-coil wire broken</i>, press <b>Reset</b>, and apply the fault again. The relay operates, but no current can flow and the breaker never opens. Example 4 shows how schemes detect this.']},
+{id:'close',name:'2. Closing and manual control',lvl:'Beginner',relay:{fn:'51',d:300,txt:'overcurrent relay'},bf:false,
+intro:'An operator opens and closes the breaker with push-buttons. The protection relay contact sits in parallel with the Open button, so either can trip.',
+rungs:[[{par:[[NO(RELAY_OP,'−F1','51','relay trip contact')],[NO(s=>s.pb.s2>0,'−S2','','Open push-button',{pb:1})]]},NO(Q1A,'−Q1','52a','breaker aux. contact'),COIL('y1','−Q1 −Y1','','trip coil')],
+[NO(s=>s.pb.s1>0,'−S1','','Close push-button',{pb:1}),NC(Q1A,'−Q1','52b','breaker aux. contact'),COIL('y2','−Q1 −Y2','','closing coil')]],
+acts:['close','open','fault','reset'],wi:['dc'],
+tryit:['Press <b>Open</b>: current flows through S2, 52a and the trip coil, and the breaker opens.','Press <b>Close</b>: current flows through S1, the now-closed 52b contact and the closing coil. Once the breaker closes, 52b opens and switches the closing coil off.','Press <b>Apply fault</b> and wait for the trip. Then press <b>Close</b> while the fault is still there: the breaker closes onto the fault and the relay trips it again. Example 3 shows how a lockout stops this.']},
+{id:'lockout',name:'3. Lockout relay 86',lvl:'Beginner',relay:{fn:'87T',d:30,txt:'transformer differential relay'},bf:false,
+intro:'A transformer differential relay (87T) trips through a hand-reset lockout relay (86). The lockout trips the breaker and blocks closing until someone resets it by hand.',
+rungs:[[NO(RELAY_OP,'−F1','87T','differential trip contact'),COIL('k86','−K86','86','lockout relay (hand reset)',{hand:1})],
+[NO(s=>s.k86,'−K86','86','lockout contact'),NO(Q1A,'−Q1','52a','breaker aux. contact'),COIL('y1','−Q1 −Y1','','trip coil')],
+[NO(s=>s.pb.s1>0,'−S1','','Close push-button',{pb:1}),NC(s=>s.k86,'−K86','86','lockout contact (blocks close)'),NC(Q1A,'−Q1','52b','breaker aux. contact'),COIL('y2','−Q1 −Y2','','closing coil')]],
+acts:['close','fault','clear','r86','reset'],wi:['dc'],
+tryit:['Press <b>Apply fault</b> (a fault inside the transformer). The 87T contact closes after 30 ms and energises the 86 coil, which latches.','The 86 contact in the second path closes and trips the breaker. The 86 contact in the third path opens.','Press <b>Close</b>: nothing happens, because the open 86 contact blocks the closing coil.','Press <b>Remove fault</b> (the transformer is repaired), then <b>Reset 86</b> by hand, then <b>Close</b>. Now the breaker closes.']},
+{id:'tcs',name:'4. Trip circuit supervision',lvl:'Intermediate',relay:{fn:'51',d:300,txt:'overcurrent relay'},bf:false,
+intro:'A lamp and a series resistor are connected across the relay contact. A small current flows through the lamp, the 52a contact and the trip coil all the time: enough to light the lamp, far too little to trip the breaker.',
+rungs:[[{par:[[NO(RELAY_OP,'−F1','51','relay trip contact')],[LAMP('h1','−H1','“trip circuit healthy” lamp'),RES('−R1','series resistor')]]},NO(Q1A,'−Q1','52a','breaker aux. contact'),COIL('y1','−Q1 −Y1','','trip coil')]],
+acts:['fault','clear','reset'],wi:['wire','dc'],
+tryit:['With the breaker closed, the lamp is lit: the trip circuit is complete (the path is shown in amber because only a small current flows).','Tick <i>Trip-coil wire broken</i>: the lamp goes out. In a real substation this raises an alarm long before the next fault.','Untick it and press <b>Apply fault</b>. When the relay contact closes it bypasses the lamp, the full current flows through the trip coil and the breaker opens.','Once the breaker is open, 52a is open and the lamp stays off. This simple scheme only supervises the trip circuit while the breaker is closed; fuller schemes add a path through 52b.']},
+{id:'bf',name:'5. Breaker failure (50BF)',lvl:'Intermediate',relay:{fn:'51',d:300,txt:'overcurrent relay'},bf:true,
+intro:'When the relay trips breaker Q1 it also starts a breaker-failure timer, but only while fault current is still flowing. If Q1 has not cleared the fault when the timer runs out, the upstream breaker Q0 is tripped.',
+rungs:[[NO(RELAY_OP,'−F1','51','relay trip contact'),NO(Q1A,'−Q1','52a','breaker aux. contact'),COIL('y1','−Q1 −Y1','','trip coil')],
+[NO(RELAY_OP,'−F1','51','relay trip contact (2nd)'),NO(s=>s.cur,'−F3','50BF','current check'),COIL('kt','−K3','62','breaker-failure timer')],
+[NO(s=>s.ktd,'−K3','62','timer contact, delayed',{delay:1}),NO(Q0A,'−Q0','52a','upstream aux. contact'),COIL('y0','−Q0 −Y1','','upstream trip coil')]],
+acts:['fault','reset'],wi:['stuck','dc'],
+tryit:['Press <b>Apply fault</b>. The relay trips Q1 after 300 ms and at the same moment starts the 150 ms timer. Q1 opens 50 ms later, the current check drops out and the timer stops: nothing more happens.','Press <b>Reset</b>, tick <i>Breaker Q1 stuck</i>, and apply the fault again.','Q1 does not open, so current keeps flowing and the timer runs out. Its delayed contact closes and trips Q0. The fault is cleared, but everything fed from the busbar is lost.','The timer must be longer than the breaker opening time plus the current check’s reset time, with a margin, or it would trip Q0 even when Q1 works.']}
+];
+/* ---------- state ---------- */
+let ex=EX[0],S,log=[],tAct=0,last=0,prevKey='';
+function fresh(){return{q1:true,q0:true,fault:false,f1:false,t1:0,k86:false,cur:false,ty1:0,ty2:0,ty0:0,tkt:0,ktd:false,pb:{s1:0,s2:0},wire:false,dc:true,stuck:false,en:{},lit:{},live:new Set,weakLive:new Set}}
+/* ---------- electrical solve ---------- */
+function closed(e){if(e.t==='no')return!!e.op(S);if(e.t==='nc')return!e.op(S);if(e.t==='coil')return!(e.id==='y1'&&S.wire);return true}
+function ev(list){let strong=true,items=[],loads=[];for(const it of list){if(it.par){const rs=it.par.map(ev).filter(r=>r.ok);if(!rs.length)return{ok:false};const st=rs.filter(r=>r.strong),use=st.length?st:rs;if(!st.length)strong=false;use.forEach(r=>{items.push(...r.items);loads.push(...r.loads)})}else{if(!closed(it))return{ok:false};items.push(it);if(it.t==='coil'||it.t==='lamp')loads.push(it);if(it.weak)strong=false}}return{ok:true,strong,items,loads}}
+function solve(){S.en={};S.lit={};S.live=new Set;S.weakLive=new Set;if(!S.dc)return;
+for(const r of ex.rungs){const x=ev(r);if(!x.ok)continue;x.items.forEach(i=>(x.strong?S.live:S.weakLive).add(i));x.loads.forEach(l=>{if(l.t==='lamp')S.lit[l.id]=1;else if(x.strong)S.en[l.id]=1;else S.en[l.id]=S.en[l.id]||.5})}}
+/* ---------- mechanics, 1 ms steps ---------- */
+function step(dt){for(let k=0;k<dt;k++){
+S.cur=S.fault&&S.q1&&S.q0;
+if(S.cur){S.t1++;if(S.t1>=ex.relay.d)S.f1=true}else{S.t1=0;S.f1=false}
+['s1','s2'].forEach(b=>{if(S.pb[b]>0)S.pb[b]--});
+solve();if(S.chk&&--S.chk.n<=0){if(S.f1)blocked(S.chk.id,'Trip coil');S.chk=null}if(S.pb.s1===249&&hasId('y2'))blocked('y2','Closing coil');if(S.pb.s2===249)blocked('y1','Trip coil');
+if(S.en.k86===1)S.k86=true;
+if(S.en.y1===1){S.ty1++;if(S.ty1>=50&&S.q1&&!S.stuck)S.q1=false}else S.ty1=0;
+if(S.en.y2===1&&S.en.y1!==1){S.ty2++;if(S.ty2>=80&&!S.q1)S.q1=true}else S.ty2=0;
+if(S.en.kt===1){S.tkt++;if(S.tkt>=150)S.ktd=true}else{S.tkt=0;S.ktd=false}
+if(S.en.y0===1){S.ty0++;if(S.ty0>=50&&S.q0)S.q0=false}else S.ty0=0;
+tAct++;events()}}
+const EVN=[['cur',v=>v?'Fault current flows':'Fault current stops'],['f1',v=>v?`${ex.relay.fn} relay operates: its contact closes`:`${ex.relay.fn} relay resets`],['k86',v=>v?'Lockout 86 operates and latches':''],
+['y1',v=>v?'Trip coil of Q1 energised':'Trip coil of Q1 de-energised'],['y2',v=>v?'Closing coil of Q1 energised':'Closing coil of Q1 de-energised'],['q1',v=>v?'Breaker Q1 closes':'Breaker Q1 opens'],
+['kt',v=>v?'Breaker-failure timer starts':'Breaker-failure timer stops'],['ktd',v=>v?'Timer runs out: delayed contact closes':''],['y0',v=>v?'Trip coil of upstream breaker Q0 energised':''],['q0',v=>v?'Upstream breaker Q0 closes':'Upstream breaker Q0 opens: busbar disconnected'],
+['h1',v=>v?'Supervision lamp lit':'Supervision lamp off']];
+let pv={};function snap(){return{cur:S.cur,f1:S.f1,k86:S.k86,y1:S.en.y1===1,y2:S.en.y2===1,q1:S.q1,kt:S.en.kt===1,ktd:S.ktd,y0:S.en.y0===1,q0:S.q0,h1:!!S.lit.h1}}
+function openIn(id){const out=[];function w(list){for(const e of list){if(e.par){const ok=e.par.map(b=>ev(b).ok);if(!ok.some(Boolean))e.par.forEach(w)}else if(!closed(e))out.push(e.t==='coil'?'broken wire at '+e.tag:e.tag+(e.fn?' · '+e.fn:''))}}const r=ex.rungs.find(r=>JSON.stringify(r,(k,v)=>typeof v==='function'?undefined:v).includes('"id":"'+id+'"'));if(r)w(r);return S.dc?(out.join(', ')||'?'):'the DC supply is off'}
+function blocked(id,what){if(S.en[id]!==1)addLog(`${what} not energised: ${S.dc?'open contact in its path: ':''}${openIn(id)}`)}
+function events(){const n=snap();if(n.f1&&!pv.f1&&pv.f1!==undefined)S.chk={id:'y1',n:5};for(const[k,f]of EVN){if(n[k]!==pv[k]&&pv[k]!==undefined&&used(k)){const m=f(n[k]);if(m)addLog(m)}}pv=n}
+function hasId(id){return JSON.stringify(ex.rungs,(k,v)=>typeof v==='function'?undefined:v).includes('"id":"'+id+'"')}
+function used(k){const ids=new Set;ex.rungs.flat(9).forEach(function w(e){if(e.par)e.par.flat().forEach(w);else if(e.id)ids.add(e.id)});
+return['cur','f1','q1'].includes(k)||(k==='k86'&&ids.has('k86'))||(k==='y1')||(k==='y2'&&ids.has('y2'))||((k==='kt'||k==='ktd'||k==='y0'||k==='q0')&&ex.bf)||(k==='h1'&&ids.has('h1'))}
+function addLog(m,user){log.push({t:tAct,m,user});const ol=$('log');ol.innerHTML=log.slice(-40).map(e=>`<li>${e.user?'<b>':''}<time>${e.user?'you':e.t+' ms'}</time>${e.m}${e.user?'</b>':''}</li>`).join('');ol.parentElement.scrollTop=1e9}
+/* ---------- user actions ---------- */
+const ACT={fault:['Apply fault','dan',()=>{S.fault=true;return'Fault applied'}],clear:['Remove fault','',()=>{S.fault=false;return'Fault removed (plant repaired)'}],
+close:['Close (S1)','pri',()=>{S.pb.s1=250;return'Close push-button S1 pressed'}],open:['Open (S2)','',()=>{S.pb.s2=250;return'Open push-button S2 pressed'}],
+r86:['Reset 86 (by hand)','',()=>{if(S.en.k86===1)return'86 cannot reset while its coil is energised';S.k86=false;return'86 reset by hand'}],reset:['Reset','',()=>{start(false);return null}]};
+const WI={wire:['Trip-coil wire broken','wire'],dc:['DC supply off','dc'],stuck:['Breaker Q1 stuck (fails to open)','stuck']};
+function doAct(k){const m=ACT[k][2]();if(m){tAct=0;addLog(m,1)}}
+function start(clearLog=true){const keep=S?{wire:S.wire,stuck:S.stuck}:{};S=fresh();if(!clearLog){S.wire=keep.wire||false;S.stuck=keep.stuck||false}S.dc=!($('w-dc')&&$('w-dc').checked);tAct=0;log=[];solve();$('log').innerHTML=`<li><time>—</time>Ready. Breaker closed, no fault${S.lit.h1?', supervision lamp lit':''}.</li>`;pv=snap();prevKey=''}
+function pick(i){ex=EX[i];document.querySelectorAll('#exs button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});
+$('intro').textContent=ex.intro;$('acts').innerHTML=ex.acts.map(k=>`<button class="${ACT[k][1]}" data-a="${k}">${ACT[k][0]}</button>`).join('');
+$('wi').innerHTML='<b>What if…</b>'+ex.wi.map(k=>`<label><input type="checkbox" id="w-${k}"> ${WI[k][0]}</label>`).join('');
+$('try').innerHTML=`<h2>Try this</h2><ol>${ex.tryit.map(t=>`<li>${t}</li>`).join('')}</ol>`;
+document.querySelectorAll('#acts button').forEach(b=>b.onclick=()=>doAct(b.dataset.a));
+ex.wi.forEach(k=>$('w-'+k).onchange=e=>{S[WI[k][1]]=k==='dc'?!e.target.checked:e.target.checked;tAct=0;addLog(WI[k][0]+(e.target.checked?': on':': off'),1)});
+S=null;start();draw()}
+/* ---------- drawing: symbols (vertical, terminals at y-30 and y+30) ---------- */
+const ln=(x1,y1,x2,y2,c='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${c?` class="${c}"`:''}/>`;
+function sym(e,x,y,st,cls){const c=cls;let g='';const opd=e.op?!!e.op(S):false;
+if(e.t==='no'||e.t==='nc'){g+=ln(x,y-30,x,y-12,c)+ln(x,y+12,x,y+30,c);
+ const shut=e.t==='no'?(st!==undefined?false:opd):(st!==undefined?true:!opd),moved=st===undefined&&opd;
+ if(moved)g=`<circle cx="${x}" cy="${y}" r="21" fill="rgba(37,99,235,.13)" stroke="none"/>`+g;
+ if(e.t==='nc')g+=ln(x,y-12,x+11,y-12,c);
+ g+=shut?(e.t==='no'?ln(x,y+12,x,y-12,c)+ln(x-6,y-12,x+6,y-12,c):ln(x,y+12,x+13,y-15,c)):ln(x,y+12,x-13,y-13,c);
+ if(e.pb){g+=`<line x1="${x-7}" y1="${y}" x2="${x-26}" y2="${y}" stroke-dasharray="3 3" class="${c}"/>`+`<path d="M${x-30} ${y-6}V${y+6}M${x-30} ${y-6}h-4M${x-30} ${y+6}h-4" class="${c}"/>`}
+ if(e.delay){g+=`<path d="M${x-6} ${y+1}a7 7 0 0 0 -9 -8" fill="none" class="${c}"/>`+ln(x-6,y+1,x-11,y-3,c)}}
+else if(e.t==='coil'){const en=S&&st===undefined?S.en[e.id]:0;g+=ln(x,y-30,x,y-10,c)+ln(x,y+10,x,y+30,c)+`<rect x="${x-17}" y="${y-10}" width="34" height="20" fill="${en===1?'rgba(217,45,32,.35)':en?'rgba(217,119,6,.3)':'var(--bg)'}" class="${c}"/>`;
+ if(e.hand)g+=`<path d="M${x-17} ${y}h-8v-8" fill="none" class="${c}"/><circle cx="${x-25}" cy="${y-10.5}" r="2.5" class="${c}" fill="var(--bg)"/>`;
+ if(e.id==='y1'&&S&&S.wire&&st===undefined)g+=`<path d="M${x-8} ${y-24}l16 -4M${x-8} ${y-19}l16 -4" stroke="#d92d20" stroke-width="2.5"/>`}
+else if(e.t==='lamp'){const on=S&&st===undefined&&S.lit[e.id];g+=ln(x,y-30,x,y-12,c)+ln(x,y+12,x,y+30,c)+`<circle cx="${x}" cy="${y}" r="12" fill="${on?'#facc15':'var(--bg)'}" class="${c}"/>`+ln(x-8.5,y-8.5,x+8.5,y+8.5,c)+ln(x+8.5,y-8.5,x-8.5,y+8.5,c)}
+else if(e.t==='res'){g+=ln(x,y-30,x,y-15,c)+ln(x,y+15,x,y+30,c)+`<rect x="${x-6}" y="${y-15}" width="12" height="30" fill="var(--bg)" class="${c}"/>`}
+return g}
+function label(e,x,y){const t1=e.tag+(e.fn?' · '+e.fn:'');return`<text x="${x+22}" y="${y-2}" style="font-weight:700">${t1}</text><text x="${x+22}" y="${y+13}" style="fill:var(--mut);font-size:11px">${e.txt}</text>`}
+/* layout: each item one slot of 76 px */
+const SL=76;function slots(list){return list.reduce((a,it)=>a+(it.par?Math.max(...it.par.map(slots)):1),0)}
+function widthOf(list){return Math.max(1,...list.map(it=>it.par?it.par.length:1))}
+function drawRung(list,x,y0,y1,wst){let g='',y=y0;const n=slots(list),pitch=(y1-y0)/n;
+for(const it of list){if(it.par){const k=Math.max(...it.par.map(slots)),h=k*pitch,bx=it.par.map((_,j)=>x+j*wst);
+ const anyLive=it.par.some(b=>b.some(e=>S.live.has(e)||S.weakLive.has(e)));const cc=anyLive?(it.par.some(b=>b.some(e=>S.live.has(e)))?'live':'weak'):'';
+ g+=ln(bx[0],y,bx[bx.length-1],y,cc)+ln(bx[0],y+h,bx[bx.length-1],y+h,cc);
+ it.par.forEach((b,j)=>{const m=slots(b);g+=drawRung(b,bx[j],y,y+m*pitch,wst);if(m<k)g+=ln(bx[j],y+m*pitch,bx[j],y+h,b.some(e=>S.live.has(e))?'live':b.some(e=>S.weakLive.has(e))?'weak':'')});
+ y+=h}else{const cy=y+pitch/2,cls=S.live.has(it)?'live':S.weakLive.has(it)?'weak':'';g+=ln(x,y,x,cy-30,cls)+sym(it,x,cy,undefined,cls)+ln(x,cy+30,x,y+pitch,cls)+label(it,x,cy);y+=pitch}}
+return g}
+function draw(){const rs=ex.rungs,ws=rs.map(widthOf),colW=ws.map(w=>w>1?w*175+60:215),W=Math.max(560,40+colW.reduce((a,b)=>a+b,0)),n=Math.max(...rs.map(slots)),H=n*SL+80,top=34,bot=H-30;
+const svg=$('dc');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+let g=`<g stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none">`;
+g+=ln(14,top,W-14,top)+ln(14,bot,W-14,bot);
+let x=30;rs.forEach((r,i)=>{const cx=x+40;g+=`<circle cx="${cx}" cy="${top}" r="3" fill="currentColor"/><circle cx="${cx}" cy="${bot}" r="3" fill="currentColor"/>`+drawRung(r,cx,top,bot,175);x+=colW[i]});
+g+='</g>';g+=`<text x="16" y="${top-10}" style="font-weight:800;font-size:14px">+ ${S.dc?'110 V DC':'DC supply OFF'}</text><text x="16" y="${bot+20}" style="font-weight:800;font-size:14px">−</text>`;
+svg.innerHTML=g.replace(/class="live"/g,'class="live" stroke-width="3.5"').replace(/class="weak"/g,'class="weak" stroke-width="3"');drawSL()}
+/* single line: source - [Q0] - busbar - Q1 - CT - feeder/transformer - fault */
+function cb(x,y,closedS,lab,c){return ln(x-30,y,x-16,y,c)+ln(x+16,y,x+30,y,c)+`<circle cx="${x-16}" cy="${y}" r="2.5" fill="currentColor"/>`+(closedS?ln(x-16,y,x+16,y,c):ln(x-16,y,x+12,y-17,c))+ln(x+10,y-6,x+22,y+6,c)+ln(x+10,y+6,x+22,y-6,c)+`<text x="${x}" y="${y+28}" text-anchor="middle" stroke="none">${lab} ${lab?(closedS?'closed':'open'):''}</text>`}
+function drawSL(){const y=56,cur=S.cur,c=cur?'live':'';const tx=ex.relay.fn==='87T';
+let g=`<g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round">`;
+g+=`<circle cx="40" cy="${y}" r="16"/><path d="M30 ${y}q5 -8 10 0t10 0" />`+`<text x="40" y="${y+34}" text-anchor="middle" stroke="none">source</text>`;
+let x=56;if(ex.bf){g+=ln(x,y,120,y,S.q0&&cur?c:'')+cb(150,y,S.q0,'−Q0',S.q0&&cur?c:'');x=180}
+const bus=ex.bf?220:110;g+=ln(x,y,bus,y,cur?c:'')+`<line x1="${bus}" y1="${y-30}" x2="${bus}" y2="${y+30}" stroke-width="5"/>`+`<text x="${bus}" y="${y-36}" text-anchor="middle" stroke="none">busbar</text>`;
+const q=bus+90;g+=ln(bus,y,q-30,y,cur?c:'')+cb(q,y,S.q1,'−Q1',cur?c:'');
+const ct=q+90;g+=ln(q+30,y,tx?ct+95:690,y,cur?c:'')+`<circle cx="${ct}" cy="${y}" r="10"/>`+`<text x="${ct}" y="${y+28}" text-anchor="middle" stroke="none">CT → ${ex.relay.fn}</text>`;
+if(tx){g+=`<circle cx="${ct+110}" cy="${y}" r="15"/><circle cx="${ct+130}" cy="${y}" r="15"/>`+`<text x="${ct+120}" y="${y+34}" text-anchor="middle" stroke="none">transformer</text>`+ln(ct+145,y,690,y)}
+else g+=`<path d="M690 ${y}l-10 -6v12z" fill="currentColor"/><text x="660" y="${y+26}" text-anchor="middle" stroke="none">feeder</text>`;
+g+='</g>';
+if(S.fault){const fx=tx?ct+120:ct+150;g+=`<path d="M${fx} ${y-40}l-9 16h7l-8 18l18 -22h-7l7 -12z" fill="#facc15" stroke="#d92d20" stroke-width="1.5"/>`+`<text x="${fx+14}" y="${y-28}" style="fill:#d92d20;font-weight:700">fault</text>`}
+$('sl').innerHTML=g.replace(/class="live"/g,'class="live" stroke-width="3.5"')}
+function W1(){return 690}
+/* legend */
+function legend(){const items=[[NO(()=>0,'','',''),'Make contact (normally open, NO)'],[NC(()=>0,'','',''),'Break contact (normally closed, NC)'],[NO(()=>0,'','','',{pb:1}),'Push-button, make contact'],[NO(()=>0,'','','',{delay:1}),'Make contact, delayed on operation'],[COIL('x','','',''),'Coil (relay, trip or closing coil)'],[COIL('x','','','',{hand:1}),'Relay coil with hand-reset latch (lockout)'],[LAMP('x','',''),'Indicating lamp'],[RES('',''),'Resistor']];
+$('leg').innerHTML=items.map(([e,t])=>`<div><svg width="70" height="70" viewBox="-40 -35 80 70"><g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round">${sym(e,0,0,e.t==='nc'?true:e.t==='no'?false:undefined)}</g></svg><span>${t}</span></div>`).join('')+
+`<div><svg width="70" height="70" viewBox="-40 -35 80 70"><g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round">${cb(0,0,false,'')}</g></svg><span>Circuit breaker (single-line, open)</span></div>`}
+/* ---------- loop ---------- */
+function frame(ts){const dt=last?Math.min(100,ts-last):0;last=ts;const sp=+$('spd').value;let ms=Math.round(dt*sp+(frame.r||0));frame.r=(dt*sp+(frame.r||0))-ms;if(ms>0)step(Math.min(ms,200));
+$('clk').textContent=tAct+' ms';const key=JSON.stringify([snap(),S.wire,S.stuck,S.dc,S.fault,S.pb,[...S.live].length,[...S.weakLive].length]);if(key!==prevKey){prevKey=key;draw()}requestAnimationFrame(frame)}
+$('exs').innerHTML=EX.map((e,i)=>`<button role="tab" data-i="${i}">${e.name}<small>${e.lvl}</small></button>`).join('');
+document.querySelectorAll('#exs button').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+if(RM.matches)$('spd').value='1';legend();pick(0);requestAnimationFrame(frame);
+</script></body></html>
