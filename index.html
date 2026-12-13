@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Learn power system protection by simulation</title>
-<meta name="description" content="Short, interactive lessons on power system protection and control: current and voltage transformers, IDMT relay curves and grading, differential protection, with worked examples and simulators."><link rel="canonical" href="https://simryb.com/"><link rel="stylesheet" href="style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"></head>
+<meta name="description" content="Short, interactive lessons and free calculators for power system protection and control: current and voltage transformers, IDMT relay curves and grading, differential protection, with worked examples and simulators."><link rel="canonical" href="https://simryb.com/"><link rel="stylesheet" href="style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"></head>
 <body data-root=""><div id="hd"></div><main class="w">
 <section class="hero"><h1>Learn power system protection by doing</h1><p>Short lessons for protection and control engineers and technicians. Each one explains the idea in plain words, works through a real example, then lets you change the settings and see what happens.</p>
 <a class="btn" href="/lessons/what-is-a-ct">Start with current transformers</a></section>
@@ -14,6 +14,16 @@
 <ul><li>Pickup, TMS and curve type</li><li>Worked grading example</li><li>Time calculator and log-log graph</li></ul></a>
 <a class="card" href="/lessons/differential-protection"><span class="tag">4 · Unit protection</span><b>Differential protection (87)</b><small>How a relay compares current in with current out, stays stable on heavy external faults, and copes with transformer inrush.</small>
 <ul><li>Dual-slope bias characteristic</li><li>Transformer ratio, vector group and inrush</li><li>Bias characteristic simulator</li></ul></a>
+</div>
+<h2 id="tools">Tools</h2>
+<p>Quick calculators and a scheme simulator for everyday protection work. Each one shows its working.</p>
+<div class="cards">
+<a class="card" href="/tools/ct-sizing"><span class="tag">Tool · Measurement</span><b>CT sizing calculator</b><small>Will this CT saturate at the maximum fault? Checks the knee-point voltage (class PX) or ALF (class 5P) against the CT, lead and relay burden.</small>
+<ul><li>Lead and relay burden</li><li>Pass or fail with margin</li><li>Maximum lead length and minimum cable size</li></ul></a>
+<a class="card" href="/lessons/idmt-curves#calculator"><span class="tag">Tool · Overcurrent</span><b>IDMT relay calculator</b><small>Operating time for IEC standard, very, extremely and long-time inverse curves, with a grading check between two relays.</small>
+<ul><li>IEC curves A, B and C, and LTI</li><li>Log-log graph</li><li>Excel formulas</li></ul></a>
+<a class="card" href="/labs/protection-schemes"><span class="tag">Lab · Control</span><b>Protection scheme simulator</b><small>Operate real DC control schemes drawn with IEC symbols: trip, close, lockout 86, trip circuit supervision and breaker failure. Watch the current flow, millisecond by millisecond.</small>
+<ul><li>Five examples, beginner first</li><li>Live current path and event log</li><li>Faults to try: broken wire, DC off, stuck breaker</li></ul></a>
 </div>
 <div class="box key"><span class="t">How to use these lessons</span>Read the short explanation, follow the worked example with a calculator, then use the simulator to test your own “what if” questions. Each lesson ends with quick questions so you can check yourself.</div>
 </main><div id="ft"></div><script src="site.js"></script></body></html>

@@ -5,6 +5,8 @@ Static website (plain HTML, CSS, JS, no build step) about power system protectio
 ## Structure
 - `index.html`: home page with a card for each lesson
 - `lessons/*.html`: one file per lesson
+- `tools/*.html`: one file per calculator, listed in the Tools section of `index.html` (`/#tools`)
+- `labs/*.html`: interactive simulators (such as the protection scheme simulator), also listed in the Tools section
 - `style.css`, `site.js`: shared styling, and the header, footer and site name (the name is set only in `site.js`)
 - `sitemap.xml`, `robots.txt`, favicon and logo files at the top level
 
@@ -12,10 +14,11 @@ Static website (plain HTML, CSS, JS, no build step) about power system protectio
 - Never commit straight to `main`. Work on a branch and open a pull request for me to review.
 - No "Day 1 / Day 2" labels and no "coming soon" placeholders.
 - Every page needs a unique `<title>`, a meta description, a canonical link using the clean address (`https://simryb.com/lessons/page-name`, no `.html`), and the favicon links used by the existing pages.
-- Adding a lesson means three edits: the new file in `lessons/`, a card in `index.html`, and a `<url>` in `sitemap.xml`.
+- Adding a lesson or tool means three edits: the new file in `lessons/`, `tools/` or `labs/`, a card in `index.html`, and a `<url>` in `sitemap.xml`.
+- Internal links use clean root-relative addresses (`/lessons/page-name`, `/tools/page-name`, `/labs/page-name`, `/`), never `.html`.
 - Use the CSS variables in `style.css` (they handle dark mode). Respect `prefers-reduced-motion` for animations.
 - Keep pages self-contained and light: no frameworks, no external scripts.
-- The advanced schematic simulator was removed on purpose. Do not add it back unless I ask.
+- The old schematic simulator was removed because its symbols were not standard. Its replacement is `labs/protection-schemes.html`: DC schemes drawn with IEC 60617-style symbols, contacts shown in their normal state, reference designations (−Q1, −F1, −K86) plus ANSI device numbers.
 
 ## Technical content
 - IDMT formula (IEC 60255): t = TMS × k / ((I/Is)^α − 1). SI 0.14/0.02, VI 13.5/1, EI 80/2, LTI 120/1.
