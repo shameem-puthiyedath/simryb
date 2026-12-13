@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CT sizing calculator: knee-point voltage and burden check</title>
+<meta name="description" content="Free CT sizing calculator for protection: total secondary burden, lead resistance and required knee-point voltage at maximum fault current, for class PX (Vk) or 5P (VA and ALF) CTs, with the maximum lead length and minimum cable size."><link rel="canonical" href="https://simryb.com/tools/ct-sizing"><link rel="stylesheet" href="../style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px}.fm label{font-size:13px;color:var(--mut);display:block}
+.fm input,.fm select{width:100%;padding:7px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit}.fm input:invalid{border-color:var(--r)}
+.grp{font-weight:800;display:block;margin-bottom:2px}.hide{display:none}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}.out>div{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}.out small{color:var(--mut);display:block;font-size:12px}.out b{font-size:19px}
+.verdict{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:700}.verdict.ok{background:var(--ok-bg)}.verdict.bad{background:var(--warn-bg)}.verdict.mid{background:var(--tip-bg)}
+.stack{display:flex;height:30px;border-radius:7px;overflow:hidden;border:1px solid var(--bd);margin-top:6px;background:var(--bg)}.stack i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin-top:6px}.leg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.vk{position:relative;height:16px;margin-top:2px}.vk i{position:absolute;top:0;width:3px;height:16px;background:var(--fg)}.vk span{position:absolute;top:0;font-size:12px;font-weight:700;transform:translateX(6px);white-space:nowrap}</style></head>
+<body data-root="../"><div id="hd"></div><main class="w"><p class="eyebrow">Tool · Measurement</p><h1>CT sizing calculator</h1>
+<p class="lead">Check whether a protection CT can drive its burden at the maximum fault current without saturating. Enter the CT, the leads, the relay and the fault, and the calculator gives the voltage the CT must produce and compares it with the CT’s capability.</p>
+<p>New to CT saturation? Read <a href="/lessons/what-is-a-ct">What is a CT and how does it work?</a> first. The calculator starts with the worked example from that lesson.</p>
+
+<div class="try" id="calc">
+<span class="grp">CT</span><div class="fm">
+<div><label for="ipn">Rated primary current (A)</label><input id="ipn" type="number" value="400" min="1" step="any" required></div>
+<div><label for="isn">Rated secondary current</label><select id="isn"><option value="5">5 A</option><option value="1">1 A</option></select></div>
+<div><label for="rct">CT winding resistance R<sub>ct</sub> (Ω)</label><input id="rct" type="number" value="0.3" min="0" step="any" required></div>
+<div><label for="cls">CT specified as</label><select id="cls"><option value="px">V<sub>k</sub> (class PX)</option><option value="5p">VA and ALF (class 5P/10P)</option></select></div>
+<div id="w-vk"><label for="vk">Knee-point voltage V<sub>k</sub> (V)</label><input id="vk" type="number" value="80" min="1" step="any" required></div>
+<div id="w-va" class="hide"><label for="va">Rated burden (VA)</label><input id="va" type="number" value="15" min="0.1" step="any" required></div>
+<div id="w-alf" class="hide"><label for="alf">Accuracy limit factor (ALF), e.g. 20 for 5P20</label><input id="alf" type="number" value="20" min="1" step="any" required></div>
+</div>
+<span class="grp" style="margin-top:14px">Leads</span><div class="fm">
+<div><label for="len">Lead length, one way (m)</label><input id="len" type="number" value="50" min="0" step="any" required></div>
+<div><label for="csa">Conductor size (mm²)</label><select id="csa"><option>1.5</option><option selected>2.5</option><option>4</option><option>6</option><option>10</option></select></div>
+<div><label for="rho">Copper temperature (resistivity)</label><select id="rho"><option value="0.0172">20 °C · 0.0172</option><option value="0.0209">75 °C · 0.0209</option></select></div>
+<div><label for="fty">Fault type to check</label><select id="fty"><option value="2">Earth fault (2 × lead)</option><option value="1">Three-phase (1 × lead)</option></select></div>
+</div>
+<span class="grp" style="margin-top:14px">Relay and fault</span><div class="fm">
+<div><label for="rva">Relay burden at rated current (VA)</label><input id="rva" type="number" value="2.5" min="0" step="any" required></div>
+<div><label for="iff">Maximum fault current (A, primary)</label><input id="iff" type="number" value="8000" min="1" step="any" required></div>
+<div><label for="k">Transient factor K</label><input id="k" type="number" value="1" min="1" step="any" required></div>
+</div>
+<div class="out">
+<div><small>Secondary fault current</small><b id="o-is"></b></div>
+<div><small>Lead resistance in the loop</small><b id="o-rl"></b></div>
+<div><small>Relay resistance</small><b id="o-rr"></b></div>
+<div><small>Total loop resistance</small><b id="o-rt"></b></div>
+<div><small id="o-reql">Required voltage</small><b id="o-req"></b></div>
+<div><small id="o-capl">CT capability</small><b id="o-cap"></b></div>
+</div>
+<div id="bar" aria-hidden="true"></div>
+<div class="verdict" id="verdict" role="status" aria-live="polite"></div>
+<div id="fix"></div>
+</div>
+
+<h2>How the calculator works</h2>
+<p>At the maximum fault current, the CT secondary current flows round the whole loop: the CT’s own winding, the leads and the relay. The voltage the CT must produce is:</p>
+<p class="formula">V<sub>req</sub> = K × I<sub>f,sec</sub> × (R<sub>ct</sub> + n × R<sub>lead</sub> + R<sub>relay</sub>)</p>
+<ul>
+<li><b>I<sub>f,sec</sub></b> is the maximum fault current divided by the CT ratio.</li>
+<li><b>R<sub>lead</sub></b> = resistivity × one-way length / cross-section. <b>n</b> is 2 for an earth fault, where the current goes out on a phase lead and back on the neutral lead, and 1 for a balanced three-phase fault on star-connected CTs, where the return currents cancel.</li>
+<li><b>R<sub>relay</sub></b> = relay VA / (rated secondary current)². A 2.5 VA relay on 5 A is 0.1 Ω; the same 2.5 VA on 1 A is 2.5 Ω.</li>
+<li><b>K</b> allows for the DC offset in real fault current, which drives the core much harder than the AC value alone. K = 1 is the steady-state check only. Relay manufacturers state the K their relay needs, usually as a function of the system X/R ratio and the time the relay needs before the CT saturates.</li>
+</ul>
+<h3>Class PX: knee-point voltage</h3>
+<p>The CT passes if its knee-point voltage V<sub>k</sub> is at least V<sub>req</sub>.</p>
+<h3>Class 5P or 10P: VA and ALF</h3>
+<p>A 5P20 15 VA CT keeps within 5% composite error up to 20 times rated current, but only with its full 15 VA connected. With a different burden its real limit changes in proportion to the total resistance:</p>
+<p class="formula">ALF<sub>actual</sub> = ALF × (R<sub>ct</sub> + R<sub>rated</sub>) / (R<sub>ct</sub> + R<sub>connected</sub>)</p>
+<p>where R<sub>rated</sub> = rated VA / I<sub>n</sub>². The CT passes if ALF<sub>actual</sub> is at least K × I<sub>f</sub> / I<sub>pn</sub>: the number of times rated current it must carry accurately.</p>
+
+<h2>Worked example (the starting values)</h2>
+<ol class="steps">
+<li><b>Secondary fault current:</b> <span class="eq">8000 × 5 / 400 = 100 A</span>.</li>
+<li><b>Leads:</b> <span class="eq">0.0172 × 50 / 2.5 = 0.344 Ω</span> one way, so <span class="eq">0.688 Ω</span> for an earth fault.</li>
+<li><b>Relay:</b> <span class="eq">2.5 VA / 5² = 0.1 Ω</span>.</li>
+<li><b>Total:</b> <span class="eq">0.3 + 0.688 + 0.1 = 1.088 Ω</span>.</li>
+<li><b>Required voltage:</b> <span class="eq">1 × 100 × 1.088 = 108.8 V</span>. With V<sub>k</sub> = 80 V the CT <b>saturates</b>. To pass, either the leads must be no longer than about 29 m, the conductor at least 4.3 mm² (so 6 mm² in practice), or V<sub>k</sub> at least 109 V.</li>
+<li><b>Same CT as 5P20 15 VA:</b> <span class="eq">20 × (0.3 + 0.6) / (0.3 + 0.788) ≈ 16.5</span>, but the fault needs <span class="eq">8000 / 400 = 20</span>, so it fails too.</li>
+</ol>
+
+<div class="box tip"><span class="t">Limits of this calculator</span>Resistive burden only (relay reactance and the CT’s leakage reactance are ignored), a single fault level, no remanent flux, and a knee point treated as a sharp limit. K is entered by hand rather than worked out from the system X/R ratio and the relay’s time to saturation. Class 5P and 10P limits are compared through ALF, not converted to a knee-point voltage.</div>
+<div class="nextprev"><a class="btn o" href="/lessons/what-is-a-ct">← Lesson: What is a CT?</a><a class="btn o" href="/#tools">All tools</a></div>
+</main><div id="ft"></div><script src="../site.js"></script>
+<script>
+const $=i=>document.getElementById(i),v=i=>+$(i).value,f=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'–';
+function upd(){const px=$('cls').value==='px';['w-vk'].forEach(i=>$(i).classList.toggle('hide',!px));['w-va','w-alf'].forEach(i=>$(i).classList.toggle('hide',px));
+const ipn=v('ipn'),isn=v('isn'),rct=v('rct'),L=v('len'),A=+$('csa').value,rho=+$('rho').value,n=+$('fty').value,rva=v('rva'),iff=v('iff'),K=v('k');
+const need=[ipn,isn,iff,K].concat(px?[v('vk')]:[v('va'),v('alf')]),okIn=need.every(x=>Number.isFinite(x)&&x>0)&&[rct,L,rva].every(x=>Number.isFinite(x)&&x>=0);
+if(!okIn){$('verdict').className='verdict bad';$('verdict').textContent='Enter a valid, positive number in every box.';$('fix').innerHTML='';$('bar').innerHTML='';return}
+const isf=iff*isn/ipn,rl1=rho*L/A,rl=n*rl1,rr=rva/(isn*isn),rt=rct+rl+rr,vreq=K*isf*rt;
+$('o-is').textContent=f(isf,1)+' A';$('o-rl').textContent=f(rl,3)+' Ω';$('o-rr').textContent=f(rr,3)+' Ω';$('o-rt').textContent=f(rt,3)+' Ω';
+let pass,cap,fix='';
+if(px){const vk=v('vk');pass=vk>=vreq;cap=vk;$('o-reql').textContent='Required voltage V_req';$('o-req').textContent=f(vreq,1)+' V';$('o-capl').textContent='Knee-point voltage V_k';$('o-cap').textContent=f(vk,0)+' V';
+ const per=vk/(K*isf)-rct-rr;
+ if(!pass){const lmax=per>0?per*A/(n*rho):NaN,amin=per>0&&L>0?n*rho*L/per:NaN;
+  fix=`<p style="margin:10px 0 0"><b>Ways to pass:</b> raise V<sub>k</sub> to at least <b>${f(vreq,0)} V</b>`+(per>0?`, or keep the leads to <b>${f(lmax,0)} m</b> or less one way, or use leads of at least <b>${f(amin,1)} mm²</b>`:', because the CT winding and relay alone already need more than V<sub>k</sub>')+`. A larger ratio or a 1 A secondary also lowers the required voltage.</p>`}
+ bar(rct,rl,rr,K,isf,vk,vreq)}
+else{const va=v('va'),alf=v('alf'),rb=va/(isn*isn),alfa=alf*(rct+rb)/(rct+rl+rr),alfr=K*iff/ipn;pass=alfa>=alfr;cap=alfa;
+ $('o-reql').textContent='Required ALF (K × I_f / I_pn)';$('o-req').textContent=f(alfr,1);$('o-capl').textContent='Actual ALF with this burden';$('o-cap').textContent=f(alfa,1);
+ if(!pass)fix=`<p style="margin:10px 0 0"><b>Ways to pass:</b> lower the connected resistance (shorter or thicker leads, a lower-burden relay), choose a CT with a higher ALF or VA rating, or use a larger ratio.</p>`;
+ bar(rct,rl,rr,K,isf,alf*isn*(rct+rb),K*isf*rt)}
+const m=px?v('vk')/vreq:cap/(K*iff/ipn);
+$('verdict').className='verdict '+(pass?(m<1.2?'mid':'ok'):'bad');
+$('verdict').textContent=pass?(m<1.2?`Passes, but with only ${Math.round((m-1)*100)}% margin. A small change in leads or fault level could make it saturate.`:`Passes with ${Math.round((m-1)*100)}% margin: the CT can drive this burden at the maximum fault current.`):`Fails: the CT will saturate at the maximum fault current, and the relay may under-measure the fault.`;
+$('fix').innerHTML=fix}
+function bar(rct,rl,rr,K,isf,lim,vreq){const parts=[['CT winding',K*isf*rct,'#94a3b8'],['Leads',K*isf*rl,'#ca8a04'],['Relay',K*isf*rr,'#2563eb']],mx=Math.max(lim,vreq)*1.08;
+$('bar').innerHTML='<div class="stack">'+parts.map(p=>`<i style="width:${(p[1]/mx*100).toFixed(2)}%;background:${p[2]}" title="${p[0]}: ${p[1].toFixed(1)} V"></i>`).join('')+'</div>'+
+`<div class="vk"><i style="left:${(lim/mx*100).toFixed(2)}%"></i><span style="left:${(lim/mx*100).toFixed(2)}%">CT limit ${lim.toFixed(0)} V</span></div>`+
+'<div class="leg">'+parts.map(p=>`<span style="--c:${p[2]}">${p[0]} ${p[1].toFixed(1)} V</span>`).join('')+'</div>'}
+document.querySelectorAll('#calc input,#calc select').forEach(e=>e.oninput=upd);upd();
+</script></body></html>
