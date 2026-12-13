@@ -1,35 +1,25 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IDMT curves explained: relay time calculator and graph</title>
-<meta name="description" content="Understand IDMT overcurrent relay curves. Calculate operating time from plug setting and TMS, and see the curve on a log-log graph with relay grading."><link rel="canonical" href="https://simryb.com/lessons/idmt-curves"><link rel="stylesheet" href="../style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IDMT calculator: IEC relay operating time, curves and grading</title>
+<meta name="description" content="Free IDMT relay calculator: operating time from pickup, TMS and fault current for IEC standard, very, extremely and long-time inverse curves, with a log-log graph, grading check and an Excel formula."><link rel="canonical" href="https://simryb.com/lessons/idmt-curves"><link rel="stylesheet" href="../style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.fm label{font-size:13px;color:var(--mut);display:block}.fm input,.fm select{width:100%;padding:7px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit}
 .fm input:invalid{border-color:var(--r)}.res{font-size:15px;margin-top:10px}.res b{font-size:19px}.rl{font-weight:800}.rl.a{color:var(--b)}.rl.b{color:var(--r)}
 .st{display:block;margin-top:6px;padding:8px 10px;border-radius:8px;font-weight:600}.st.ok{background:var(--ok-bg)}.st.bad{background:var(--warn-bg)}.st.mid{background:var(--tip-bg)}
 svg text{fill:currentColor;font:11px system-ui}.fig svg{color:var(--fg)}</style></head>
-<body data-root="../"><div id="hd"></div><main class="w"><p class="eyebrow">Lesson 3 · Overcurrent</p><h1>IDMT curves and relay grading</h1>
+<body data-root="../"><div id="hd"></div><main class="w"><p class="eyebrow">Lesson 3 · Overcurrent</p><h1>IDMT relay calculator, curves and grading</h1>
 <p class="lead">An <b>IDMT</b> (inverse definite minimum time) overcurrent relay waits longer for a small overcurrent and trips faster for a large one. That lets several relays on the same feeder be set so that <b>only the one nearest the fault trips</b>, and the ones further back act as backup.</p>
+<p><a class="btn" href="#calculator">Go to the IDMT calculator ↓</a></p>
 <div class="box key"><span class="t">In short</span><ul><li><b>Pickup (plug setting)</b> decides the current at which the relay starts timing. It moves the curve left or right.</li><li><b>TMS</b> (time multiplier setting) scales the time. It moves the curve up or down.</li><li><b>Curve type</b> (SI, VI, EI, LTI) sets how steeply the time falls as current rises.</li><li><b>Grading:</b> the relay nearer the source is set slower, by a margin of a few tenths of a second, at every fault current both relays can see.</li></ul></div>
-<p>This lesson builds on <a href="what-is-a-ct.html">what a CT is</a>: the relay measures the CT secondary current, so settings are often written in secondary amps.</p>
+<p>This lesson builds on <a href="/lessons/what-is-a-ct">what a CT is</a>: the relay measures the CT secondary current, so settings are often written in secondary amps.</p>
 
 <h2>The formula (IEC 60255)</h2>
 <p class="formula">t = TMS × k / ((I / I<sub>s</sub>)<sup>α</sup> − 1)</p>
 <p><b>I</b> is the fault current, <b>I<sub>s</sub></b> is the pickup current and <b>TMS</b> is the time multiplier. The ratio I / I<sub>s</sub> is the <b>plug setting multiplier (PSM)</b>: how many times above pickup the current is. Below a PSM of 1 the relay does not operate. The curve type sets k and α:</p>
 <div class="tw"><table><tr><th>Curve</th><th>k</th><th>α</th><th>Time at TMS 1, PSM 10</th><th>Typical use</th></tr>
-<tr><td>Standard inverse (SI)</td><td>0.14</td><td>0.02</td><td>2.97 s</td><td>General purpose. Time changes slowly with current, which suits systems where the fault level varies a lot.</td></tr>
-<tr><td>Very inverse (VI)</td><td>13.5</td><td>1</td><td>1.50 s</td><td>Feeders where the fault current falls clearly with distance from the source.</td></tr>
-<tr><td>Extremely inverse (EI)</td><td>80</td><td>2</td><td>0.81 s</td><td>Grading with fuses, and riding through load pick-up and inrush.</td></tr>
+<tr><td>Standard inverse (SI), IEC curve A</td><td>0.14</td><td>0.02</td><td>2.97 s</td><td>General purpose. Time changes slowly with current, which suits systems where the fault level varies a lot.</td></tr>
+<tr><td>Very inverse (VI), IEC curve B</td><td>13.5</td><td>1</td><td>1.50 s</td><td>Feeders where the fault current falls clearly with distance from the source.</td></tr>
+<tr><td>Extremely inverse (EI), IEC curve C</td><td>80</td><td>2</td><td>0.81 s</td><td>Grading with fuses, and riding through load pick-up and inrush.</td></tr>
 <tr><td>Long-time inverse (LTI)</td><td>120</td><td>1</td><td>13.3 s</td><td>Slow protection where a long delay is wanted.</td></tr></table></div>
 
-<h2>Worked example: grading two relays</h2>
-<p>Relay A protects a feeder. Relay B is upstream, nearer the source, and must back it up. The maximum fault current at relay A’s location is 3000 A. Both use the standard inverse curve.</p>
-<ol class="steps">
-<li><b>Relay A pickup:</b> CT 100/5, plug setting 100%, so <span class="eq">I<sub>s</sub> = 1.0 × 100 = 100 A</span> primary (5 A in the relay).</li>
-<li><b>Relay A PSM:</b> <span class="eq">3000 / 100 = 30</span>.</li>
-<li><b>Relay A time at TMS 0.1:</b> <span class="eq">30<sup>0.02</sup> = 1.0704</span>, so <span class="eq">t = 0.1 × 0.14 / 0.0704 ≈ 0.199 s</span>.</li>
-<li><b>Relay B:</b> pickup 200 A, TMS 0.3. <span class="eq">PSM = 3000 / 200 = 15</span>, <span class="eq">15<sup>0.02</sup> = 1.0557</span>, so <span class="eq">t = 0.3 × 0.14 / 0.0557 ≈ 0.755 s</span>.</li>
-<li><b>Margin:</b> <span class="eq">0.755 − 0.199 ≈ 0.56 s</span>. That is above a typical 0.3 to 0.4 s grading margin, so these settings grade at 3000 A. They are the starting values in the calculator below.</li>
-</ol>
-<div class="box tip"><span class="t">Why a margin of about 0.3 to 0.4 s?</span>After relay A trips, its circuit breaker still needs time to break the current, often around 0.05 to 0.1 s. Relay B may also keep timing for a moment after the current stops (overshoot), and both relays and CTs have timing errors. The margin covers all of these plus a safety allowance. Older electromechanical relays usually need more margin than numerical relays.</div>
-
-<h2>Calculator and graph</h2><p>The worked example is already loaded. Move the fault current slider and watch where the margin is smallest, then change the TMS or pickup of either relay.</p>
+<h2 id="calculator">IDMT calculator and graph</h2><p>Enter the curve, pickup, TMS and fault current to get the operating time. It starts with the two relays from the worked example below; move the fault current slider to see where their grading margin is smallest.</p>
 <div class="try"><span class="rl a">Relay A (downstream, nearer the fault)</span><div class="fm" style="margin-top:8px">
 <div><label for="ca">Curve</label><select id="ca"><option value="NI">Standard inverse</option><option value="VI">Very inverse</option><option value="EI">Extremely inverse</option><option value="LTI">Long-time inverse</option></select></div>
 <div><label for="ct">CT primary (A)</label><input id="ct" type="number" value="100" min="1" step="1" required></div>
@@ -44,9 +34,29 @@ svg text{fill:currentColor;font:11px system-ui}.fig svg{color:var(--fg)}</style>
 <div><label for="isb">Pickup (A, primary)</label><input id="isb" type="number" value="200" min="5" step="5" required></div>
 <div><label for="tmb">TMS</label><input id="tmb" type="number" value="0.3" min="0.025" max="1.6" step="0.025" required></div></div><div class="res" id="rb" aria-live="polite"></div></div>
 <figure class="fig"><svg id="g" viewBox="0 0 720 350" role="img" aria-label="IDMT relay time-current curves on a log-log graph"></svg><figcaption>Time-current curves on log-log axes. The dashed line is the fault current; the dots show each relay’s operating time at that current.</figcaption></figure>
-
 <h2>How to read the graph</h2>
 <p>A curve further to the left starts operating at a lower current. A curve lower down trips faster. For two relays in series, relay B’s curve should sit above relay A’s at every current up to the maximum fault current at A, with at least the grading margin between them. If the curves touch or cross, both relays may trip and more of the network goes dark than needed.</p>
+<h2>IDMT formula in Excel</h2>
+<p>To check many settings at once, put the pickup current in A2, the TMS in B2 and the fault current in C2 (all in the same units, primary or secondary amps). The operating time in seconds is:</p>
+<div class="tw"><table><tr><th>Curve</th><th>Excel formula</th></tr>
+<tr><td>Standard inverse</td><td><span class="eq">=IF(C2&gt;A2, B2*0.14/((C2/A2)^0.02-1), "no trip")</span></td></tr>
+<tr><td>Very inverse</td><td><span class="eq">=IF(C2&gt;A2, B2*13.5/((C2/A2)-1), "no trip")</span></td></tr>
+<tr><td>Extremely inverse</td><td><span class="eq">=IF(C2&gt;A2, B2*80/((C2/A2)^2-1), "no trip")</span></td></tr>
+<tr><td>Long-time inverse</td><td><span class="eq">=IF(C2&gt;A2, B2*120/((C2/A2)-1), "no trip")</span></td></tr></table></div>
+<p>Copy the row down for each relay or fault current. For the worked example below (pickup 100 A, TMS 0.1, fault 3000 A) the standard inverse formula gives 0.199 s, the same as the calculator.</p>
+
+<h2>Worked example: grading two relays</h2>
+<p>Relay A protects a feeder. Relay B is upstream, nearer the source, and must back it up. The maximum fault current at relay A’s location is 3000 A. Both use the standard inverse curve.</p>
+<ol class="steps">
+<li><b>Relay A pickup:</b> CT 100/5, plug setting 100%, so <span class="eq">I<sub>s</sub> = 1.0 × 100 = 100 A</span> primary (5 A in the relay).</li>
+<li><b>Relay A PSM:</b> <span class="eq">3000 / 100 = 30</span>.</li>
+<li><b>Relay A time at TMS 0.1:</b> <span class="eq">30<sup>0.02</sup> = 1.0704</span>, so <span class="eq">t = 0.1 × 0.14 / 0.0704 ≈ 0.199 s</span>.</li>
+<li><b>Relay B:</b> pickup 200 A, TMS 0.3. <span class="eq">PSM = 3000 / 200 = 15</span>, <span class="eq">15<sup>0.02</sup> = 1.0557</span>, so <span class="eq">t = 0.3 × 0.14 / 0.0557 ≈ 0.755 s</span>.</li>
+<li><b>Margin:</b> <span class="eq">0.755 − 0.199 ≈ 0.56 s</span>. That is above a typical 0.3 to 0.4 s grading margin, so these settings grade at 3000 A. They are the starting values in the calculator above.</li>
+</ol>
+<div class="box tip"><span class="t">Why a margin of about 0.3 to 0.4 s?</span>After relay A trips, its circuit breaker still needs time to break the current, often around 0.05 to 0.1 s. Relay B may also keep timing for a moment after the current stops (overshoot), and both relays and CTs have timing errors. The margin covers all of these plus a safety allowance. Older electromechanical relays usually need more margin than numerical relays.</div>
+
+
 
 <h2>How an expert sets an IDMT relay</h2>
 <ol>
@@ -72,7 +82,7 @@ svg text{fill:currentColor;font:11px system-ui}.fig svg{color:var(--fg)}</style>
 <details><summary>4. Why can’t you just set every relay to a very low TMS so faults clear fast?</summary><p>Then the upstream relays would trip at nearly the same time as the downstream ones, and a single fault would disconnect much more of the network. Grading trades a little speed upstream for selectivity.</p></details>
 
 <div class="box tip"><span class="t">Limits of this model</span>This uses the IEC formula only. It ignores the instantaneous element, any definite minimum time, CT saturation, relay reset behaviour and breaker time.</div>
-<div class="nextprev"><a class="btn o" href="what-is-a-vt.html">← Previous: What is a VT?</a><a class="btn" href="differential-protection.html">Next: Differential protection →</a><a class="btn o" href="../index.html">All lessons</a></div>
+<div class="nextprev"><a class="btn o" href="/lessons/what-is-a-vt">← Previous: What is a VT?</a><a class="btn" href="/lessons/differential-protection">Next: Differential protection →</a><a class="btn o" href="/">All lessons</a></div>
 </main><div id="ft"></div><script src="../site.js"></script>
 <script>
 const $=i=>document.getElementById(i);
