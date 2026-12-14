@@ -1,0 +1,46 @@
+name: Search Console
+
+on:
+  push:
+    branches: [main]
+    paths: [sitemap.xml]   # a page was added or changed: resubmit the sitemap
+  schedule:
+    - cron: '17 3 * * 1'   # every Monday 03:17 UTC: weekly report
+  workflow_dispatch:       # run by hand from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  search-console:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GSC_KEY: ${{ secrets.GSC_KEY }}
+      GSC_SITE: ${{ vars.GSC_SITE }}
+    steps:
+      - name: Check setup
+        if: env.GSC_KEY == ''
+        run: echo "::notice::GSC_KEY secret not set yet, nothing to do."
+      - uses: actions/checkout@v4
+        if: env.GSC_KEY != ''
+      - uses: actions/setup-node@v4
+        if: env.GSC_KEY != ''
+        with:
+          node-version: 22
+      - name: Submit sitemap
+        if: env.GSC_KEY != ''
+        run: node .github/search-console/gsc.mjs sitemap
+      - name: Index status of every page
+        if: env.GSC_KEY != ''
+        run: node .github/search-console/gsc.mjs inspect out/index-status.md
+      - name: 28-day performance report
+        if: env.GSC_KEY != '' && github.event_name != 'push'
+        run: node .github/search-console/gsc.mjs report out/search-report.md
+      - uses: actions/upload-artifact@v4
+        if: env.GSC_KEY != '' && always()
+        with:
+          name: search-console-${{ github.run_number }}
+          path: out/
+          retention-days: 90
+          if-no-files-found: ignore
