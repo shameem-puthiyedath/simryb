@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protection scheme simulator: trip, close, lockout and breaker failure circuits</title>
-<meta name="description" content="Learn protection control schemes step by step with standard IEC symbols: trip circuit, closing circuit, lockout relay 86, trip circuit supervision and breaker failure 50BF. Operate the scheme and watch current flow through the DC schematic."><link rel="canonical" href="https://simryb.com/labs/protection-schemes"><link rel="stylesheet" href="../style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protection scheme simulator: trip, close, lockout, auto-reclose and breaker failure circuits</title>
+<meta name="description" content="Learn protection control schemes step by step with standard IEC symbols: trip circuit, closing circuit, lockout relay 86, trip circuit supervision, breaker failure 50BF, auto-reclose 79 and anti-pumping 94. Operate the scheme and watch current flow through the DC schematic."><link rel="canonical" href="https://simryb.com/labs/protection-schemes"><link rel="stylesheet" href="../style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>.exs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.exs button{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:9px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer;text-align:left}.exs button small{display:block;color:var(--mut);font-size:12px}.exs button.on{background:#2563eb;border-color:#2563eb;color:#fff}.exs button.on small{color:#dbe6ff}
 .lab{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}.lab svg{display:block;color:var(--fg)}svg text{fill:currentColor;stroke:none;font:12px system-ui}
 .pane{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:6px;margin-top:10px;overflow-x:auto}.pane svg{width:100%;height:auto;min-width:560px}.pane.sl svg{min-width:0}
@@ -37,10 +37,12 @@
 <li><b>52b in the closing circuit:</b> the same idea for the closing coil, which is switched off once the breaker has closed.</li>
 <li><b>Lockout relay 86:</b> after a serious fault, such as inside a transformer, the scheme must not allow the breaker to be closed again until someone has inspected the plant and reset the lockout by hand.</li>
 <li><b>Trip circuit supervision:</b> a broken trip-coil wire is invisible until the next fault, when the breaker would fail to trip. Supervision passes a small current through the trip circuit all the time and raises an alarm if it stops.</li>
+<li><b>Auto-reclose (79):</b> most overhead-line faults clear themselves once the line is switched off. Reclosing after a short dead time restores supply automatically; a second trip within the reclaim time shows the fault is permanent, and the relay locks out.</li>
+<li><b>Anti-pumping relay (94):</b> stops a breaker from closing again and again onto a fault while the close command is held. It allows one close per command.</li>
 <li><b>Breaker failure (50BF):</b> if the breaker does not clear the fault, the upstream breakers are tripped after a short delay, so the fault is still cleared, with a larger part of the network switched off.</li>
 </ul>
 
-<div class="box tip"><span class="t">Limits of this model</span>Fixed example circuits, not a free-form editor. Times are typical round figures: 300 ms for the overcurrent relay, 30 ms for the differential relay, 50 ms breaker opening, 80 ms closing, 150 ms breaker-failure timer. Anti-pumping, spring charging, the breaker’s own interlocks, DC supply supervision and the current drawn by each coil are not modelled. Reference designations are simplified examples.</div>
+<div class="box tip"><span class="t">Limits of this model</span>Fixed example circuits, not a free-form editor. Times are typical round figures: 300 ms for the overcurrent relay, 30 ms for the differential relay, 50 ms breaker opening, 80 ms closing, 150 ms breaker-failure timer, 40 ms for the instantaneous relay in the auto-reclose example. Auto-reclose is single-shot with a 500 ms dead time and a reclaim time shortened to 1 s (real schemes use several seconds or more). Spring charging, the breaker’s own interlocks, DC supply supervision and the current drawn by each coil are not modelled. Reference designations are simplified examples.</div>
 <div class="nextprev"><a class="btn o" href="/lessons/idmt-curves">Lesson: IDMT curves</a><a class="btn o" href="/lessons/differential-protection">Lesson: Differential protection</a><a class="btn o" href="/#tools">All tools</a></div>
 </main><div id="ft"></div><script src="../site.js"></script>
 <script>
@@ -90,11 +92,28 @@ rungs:[[NO(RELAY_OP,'−F1','51','relay trip contact'),NO(Q1A,'−Q1','52a','bre
 acts:['fault','reset'],wi:['stuck','dc'],
 tasks:[{d:'Press <b>Apply fault</b> and watch the breaker-failure timer in the second path.',ok:s=>SEEN.kt_true&&SEEN.kt_false&&!S.q1&&S.q0,w:'The timer started with the trip, then stopped 50 ms later when Q1 opened and the current check dropped out. Breaker failure only acts if current is still flowing when the timer runs out.'},
 {d:'Press <b>Reset</b>, tick <i>Breaker Q1 stuck</i>, then apply the fault again.',ok:s=>S.stuck&&!S.q0,w:'Q1 did not open, current kept flowing, and after 150 ms the timer tripped the upstream breaker Q0. The fault was still cleared, but everything on the busbar lost supply.'},
-{q:'Why is the timer set to 150 ms and not 20 ms?',a:'It has to be longer than a healthy breaker’s opening time (50 ms here) plus the time for the current check to reset, with margin. Set it too short and a healthy, slightly slow breaker would trip the whole busbar.'}]}
+{q:'Why is the timer set to 150 ms and not 20 ms?',a:'It has to be longer than a healthy breaker’s opening time (50 ms here) plus the time for the current check to reset, with margin. Set it too short and a healthy, slightly slow breaker would trip the whole busbar.'}]},
+{id:'ar',name:'6. Auto-reclose (79)',lvl:'Intermediate',relay:{fn:'50',d:40,txt:'instantaneous overcurrent relay'},bf:false,ar:true,
+intro:'On an overhead line most faults are flashovers in air (lightning, a branch, a bird). Once the line is switched off for a moment, the arc dies out and the line is healthy again. The auto-reclose relay (79) waits a short dead time, then closes the breaker again.',
+rungs:[[NO(RELAY_OP,'−F1','50','relay trip contact'),NO(Q1A,'−Q1','52a','breaker aux. contact'),COIL('y1','−Q1 −Y1','','trip coil')],
+[{par:[[NO(s=>s.k79,'−K79','79','reclose contact')],[NO(s=>s.pb.s1>0,'−S1','','Close push-button',{pb:1})]]},NC(Q1A,'−Q1','52b','breaker aux. contact'),COIL('y2','−Q1 −Y2','','closing coil')]],
+acts:['tfault','pfault','clear','close','reset'],wi:['aroff','dc'],
+tasks:[{d:'Press <b>Transient fault</b>: a lightning flashover on the line. Watch the log.',ok:s=>SEEN.ar_reclaim&&S.q1&&!S.fault,w:'The relay tripped, the line was dead for 500 ms and the arc went out. Then 79 closed its contact, the breaker closed, and supply came back in well under a second. Without auto-reclose someone would have had to close it by hand.'},
+{d:'Wait until the log says <i>79 is ready</i>, then press <b>Permanent fault</b>: a conductor lying on the ground.',ok:s=>SEEN.permlock,w:'79 reclosed once, but the fault was still there, so the relay tripped again during the reclaim time. 79 took that as proof of a permanent fault and locked out. Reclosing again and again would only push fault current into damaged plant.'},
+{q:'Why is auto-reclose normally switched off on cable feeders and transformers?',a:'Faults inside cables and transformers are almost never transient. The insulation is damaged, not just a flashover in air that heals itself. Reclosing would only put fault current into the damaged equipment a second time.'}]},
+{id:'ap',name:'7. Anti-pumping (94)',lvl:'Intermediate',relay:{fn:'51',d:300,txt:'overcurrent relay'},bf:false,
+intro:'If an operator closes onto a fault and keeps holding the Close button, the breaker trips, the closing circuit is made again, and the breaker closes again: it “pumps”. The anti-pumping relay K94 allows only one close per press of the button.',
+rungs:[[NO(RELAY_OP,'−F1','51','relay trip contact'),NO(Q1A,'−Q1','52a','breaker aux. contact'),COIL('y1','−Q1 −Y1','','trip coil')],
+[NO(s=>s.hold,'−S1','','Close push-button (held)',{pb:1}),NC(s=>s.k94&&!s.noap,'−K94','94','anti-pumping contact'),NC(Q1A,'−Q1','52b','breaker aux. contact'),COIL('y2','−Q1 −Y2','','closing coil')],
+[NO(s=>s.hold,'−S1','','Close push-button (held)',{pb:1}),{par:[[NO(Q1A,'−Q1','52a','breaker aux. contact')],[NO(s=>s.k94,'−K94','94','self-holding contact')]]},COIL('k94','−K94','94','anti-pumping relay')]],
+acts:['fault','hold','rel','clear','reset'],wi:['noap','dc'],
+tasks:[{d:'Press <b>Apply fault</b> and let the breaker trip. Then press <b>Hold Close (S1)</b>: you are closing onto the fault and keeping your finger on the button.',ok:s=>S.hold&&S.k94&&!S.q1&&SEEN.cof,w:'The breaker closed onto the fault and tripped, and it stayed open although you are still holding Close. The moment it closed, 52a energised K94. K94 holds itself in through its own contact, and its break contact keeps the closing circuit open until you let go.'},
+{d:'Press <b>Release Close</b>, tick <i>Anti-pumping relay K94 faulty</i>, then <b>Hold Close (S1)</b> again.',ok:s=>S.noap&&S.ncl>=3,w:'The breaker pumps: close, trip, close, trip, for as long as the button is held. Every close is onto full fault current. A breaker is only rated for a limited number of fault operations, so this can wreck it within seconds.'},
+{q:'Why does K94 need its self-holding contact? Is 52a not enough?',a:'52a opens again as soon as the breaker trips. Without the self-hold, K94 would drop out at that moment, its break contact would close, and the breaker would close again. The self-hold keeps K94 in until the close command itself is removed.'}]}
 ];
 /* ---------- state ---------- */
 let ex=EX[0],S,log=[],tAct=0,last=0,prevKey='';
-function fresh(){return{q1:true,q0:true,fault:false,f1:false,t1:0,k86:false,cur:false,ty1:0,ty2:0,ty0:0,tkt:0,ktd:false,pb:{s1:0,s2:0},wire:false,dc:true,stuck:false,en:{},lit:{},live:new Set,weakLive:new Set}}
+function fresh(){return{q1:true,q0:true,fault:false,f1:false,t1:0,k86:false,cur:false,ty1:0,ty2:0,ty0:0,tkt:0,ktd:false,pb:{s1:0,s2:0},ar:'ready',tar:0,k79:false,ftr:false,aroff:false,hold:false,k94:false,noap:false,ncl:0,autoRc:false,wire:false,dc:true,stuck:false,en:{},lit:{},live:new Set,weakLive:new Set}}
 /* ---------- electrical solve ---------- */
 function closed(e){if(e.t==='no')return!!e.op(S);if(e.t==='nc')return!e.op(S);if(e.t==='coil')return!(e.id==='y1'&&S.wire);return true}
 function ev(list){let strong=true,items=[],loads=[];for(const it of list){if(it.par){const rs=it.par.map(ev).filter(r=>r.ok);if(!rs.length)return{ok:false};const st=rs.filter(r=>r.strong),use=st.length?st:rs;if(!st.length)strong=false;use.forEach(r=>{items.push(...r.items);loads.push(...r.loads)})}else{if(!closed(it))return{ok:false};items.push(it);if(it.t==='coil'||it.t==='lamp')loads.push(it);if(it.weak)strong=false}}return{ok:true,strong,items,loads}}
@@ -102,36 +121,42 @@ function solve(){S.en={};S.lit={};S.live=new Set;S.weakLive=new Set;if(!S.dc)ret
 for(const r of ex.rungs){const x=ev(r);if(!x.ok)continue;x.items.forEach(i=>(x.strong?S.live:S.weakLive).add(i));x.loads.forEach(l=>{if(l.t==='lamp')S.lit[l.id]=1;else if(x.strong)S.en[l.id]=1;else S.en[l.id]=S.en[l.id]||.5})}}
 /* ---------- mechanics, 1 ms steps ---------- */
 function step(dt){for(let k=0;k<dt;k++){
+if(S.fault&&S.ftr&&!S.q1&&!S.cur){S.fault=false;addLog('The line is dead, so the arc goes out: the fault was transient')}
 S.cur=S.fault&&S.q1&&S.q0;
 if(S.cur){S.t1++;if(S.t1>=ex.relay.d)S.f1=true}else{S.t1=0;S.f1=false}
 ['s1','s2'].forEach(b=>{if(S.pb[b]>0)S.pb[b]--});
 solve();if(S.chk&&--S.chk.n<=0){if(S.f1)blocked(S.chk.id,'Trip coil');S.chk=null}if(S.pb.s1===249&&hasId('y2'))blocked('y2','Closing coil');if(S.pb.s2===249)blocked('y1','Trip coil');
-if(S.en.k86===1)S.k86=true;
+if(S.en.k86===1)S.k86=true;S.k94=S.en.k94===1;
 if(S.en.y1===1){S.ty1++;if(S.ty1>=50&&S.q1&&!S.stuck)S.q1=false}else S.ty1=0;
-if(S.en.y2===1&&S.en.y1!==1){S.ty2++;if(S.ty2>=80&&!S.q1)S.q1=true}else S.ty2=0;
+if(S.en.y2===1&&S.en.y1!==1){S.ty2++;if(S.ty2>=80&&!S.q1){S.q1=true;if(S.fault)S.ncl++}}else S.ty2=0;
 if(S.en.kt===1){S.tkt++;if(S.tkt>=150)S.ktd=true}else{S.tkt=0;S.ktd=false}
+if(ex.ar&&!S.aroff){if(S.ar==='ready'&&!S.q1){S.ar='dead';S.tar=0}else if(S.ar==='dead'){if(++S.tar>=500){S.ar='close';S.k79=true;S.tar=0}}else if(S.ar==='close'){if(S.q1){S.k79=false;S.ar='reclaim';S.tar=0;S.autoRc=true}else if(++S.tar>=300){S.k79=false;S.ar='lock'}}else if(S.ar==='reclaim'){if(!S.q1){S.ar='lock';if(S.autoRc)SEEN.permlock=true}else if(++S.tar>=1000)S.ar='ready'}else if(S.ar==='lock'&&S.q1){S.ar='reclaim';S.tar=0;S.autoRc=false}}
+if(S.ncl>=6&&S.hold){S.hold=false;addLog('The operator lets go of the button')}
 if(S.en.y0===1){S.ty0++;if(S.ty0>=50&&S.q0)S.q0=false}else S.ty0=0;
 tAct++;events()}}
 const EVN=[['cur',v=>v?'Fault current flows':'Fault current stops'],['f1',v=>v?`${ex.relay.fn} relay operates: its contact closes`:`${ex.relay.fn} relay resets`],['k86',v=>v?'Lockout 86 operates and latches':''],
-['y1',v=>v?'Trip coil of Q1 energised':'Trip coil of Q1 de-energised'],['y2',v=>v?'Closing coil of Q1 energised':'Closing coil of Q1 de-energised'],['q1',v=>v?'Breaker Q1 closes':'Breaker Q1 opens'],
+['y1',v=>v?'Trip coil of Q1 energised':'Trip coil of Q1 de-energised'],['y2',v=>v?'Closing coil of Q1 energised':'Closing coil of Q1 de-energised'],['q1',v=>v?'Breaker Q1 closes'+(ex.id==='ap'&&S.fault?` onto the fault (close number ${S.ncl})`:''):'Breaker Q1 opens'],
 ['kt',v=>v?'Breaker-failure timer starts':'Breaker-failure timer stops'],['ktd',v=>v?'Timer runs out: delayed contact closes':''],['y0',v=>v?'Trip coil of upstream breaker Q0 energised':''],['q0',v=>v?'Upstream breaker Q0 closes':'Upstream breaker Q0 opens: busbar disconnected'],
-['h1',v=>v?'Supervision lamp lit':'Supervision lamp off']];
-let pv={};function snap(){return{cur:S.cur,f1:S.f1,k86:S.k86,y1:S.en.y1===1,y2:S.en.y2===1,q1:S.q1,kt:S.en.kt===1,ktd:S.ktd,y0:S.en.y0===1,q0:S.q0,h1:!!S.lit.h1}}
+['h1',v=>v?'Supervision lamp lit':'Supervision lamp off'],['k94',v=>v?'Anti-pumping relay K94 picks up':'Anti-pumping relay K94 drops out'],
+['ar',v=>({dead:'79 starts the dead time (500 ms): the line stays off so the arc can die out',close:'Dead time over: 79 closes its reclose contact',reclaim:'79 starts the reclaim time (1 s): a trip now means the fault is permanent',ready:'Reclaim time over: 79 is ready for the next fault',lock:'79 locks out: no more reclosing until the breaker is closed by hand'})[v]]];
+let pv={};function snap(){return{cur:S.cur,f1:S.f1,k86:S.k86,y1:S.en.y1===1,y2:S.en.y2===1,q1:S.q1,kt:S.en.kt===1,ktd:S.ktd,y0:S.en.y0===1,q0:S.q0,ar:S.ar,k94:S.k94,h1:!!S.lit.h1}}
 function openIn(id){const out=[];function w(list){for(const e of list){if(e.par){const ok=e.par.map(b=>ev(b).ok);if(!ok.some(Boolean))e.par.forEach(w)}else if(!closed(e))out.push(e.t==='coil'?'broken wire at '+e.tag:e.tag+(e.fn?' · '+e.fn:''))}}const r=ex.rungs.find(r=>JSON.stringify(r,(k,v)=>typeof v==='function'?undefined:v).includes('"id":"'+id+'"'));if(r)w(r);return S.dc?(out.join(', ')||'?'):'the DC supply is off'}
 function blocked(id,what){if(S.en[id]!==1)addLog(`${what} not energised: ${S.dc?'open contact in its path: ':''}${openIn(id)}`)}
 let SEEN={},TI=0,TD=false,TA=false;
 function events(){const n=snap();for(const k in n)if(n[k]!==pv[k]&&pv[k]!==undefined){SEEN[k+'_'+n[k]]=true;if(k==='q1'&&n[k]&&S.fault)SEEN.cof=true}if(n.f1&&!pv.f1&&pv.f1!==undefined)S.chk={id:'y1',n:5};for(const[k,f]of EVN){if(n[k]!==pv[k]&&pv[k]!==undefined&&used(k)){const m=f(n[k]);if(m)addLog(m)}}pv=n}
 function hasId(id){return JSON.stringify(ex.rungs,(k,v)=>typeof v==='function'?undefined:v).includes('"id":"'+id+'"')}
 function used(k){const ids=new Set;ex.rungs.flat(9).forEach(function w(e){if(e.par)e.par.flat().forEach(w);else if(e.id)ids.add(e.id)});
-return['cur','f1','q1'].includes(k)||(k==='k86'&&ids.has('k86'))||(k==='y1')||(k==='y2'&&ids.has('y2'))||((k==='kt'||k==='ktd'||k==='y0'||k==='q0')&&ex.bf)||(k==='h1'&&ids.has('h1'))}
+return['cur','f1','q1'].includes(k)||(k==='k86'&&ids.has('k86'))||(k==='y1')||(k==='y2'&&ids.has('y2'))||((k==='kt'||k==='ktd'||k==='y0'||k==='q0')&&ex.bf)||(k==='h1'&&ids.has('h1'))||(k==='k94'&&ids.has('k94'))||(k==='ar'&&ex.ar)}
 function addLog(m,user){log.push({t:tAct,m,user});const ol=$('log');ol.innerHTML=log.slice(-40).map(e=>`<li>${e.user?'<b>':''}<time>${e.user?'you':e.t+' ms'}</time>${e.m}${e.user?'</b>':''}</li>`).join('');ol.parentElement.scrollTop=1e9}
 /* ---------- user actions ---------- */
 const ACT={fault:['Apply fault','dan',()=>{S.fault=true;return'Fault applied'}],clear:['Remove fault','',()=>{S.fault=false;return'Fault removed (plant repaired)'}],
 close:['Close (S1)','pri',()=>{S.pb.s1=250;return'Close push-button S1 pressed'}],open:['Open (S2)','',()=>{S.pb.s2=250;return'Open push-button S2 pressed'}],
-r86:['Reset 86 (by hand)','',()=>{if(S.en.k86===1)return'86 cannot reset while its coil is energised';S.k86=false;return'86 reset by hand'}],reset:['Reset','',()=>{start(false);return null}]};
-const WI={wire:['Trip-coil wire broken','wire'],dc:['DC supply off','dc'],stuck:['Breaker Q1 stuck (fails to open)','stuck']};
+r86:['Reset 86 (by hand)','',()=>{if(S.en.k86===1)return'86 cannot reset while its coil is energised';S.k86=false;return'86 reset by hand'}],reset:['Reset','',()=>{start(false);return null}],
+tfault:['Transient fault','dan',()=>{S.fault=true;S.ftr=true;return'Transient fault applied (flashover in air)'}],pfault:['Permanent fault','dan',()=>{S.fault=true;S.ftr=false;return'Permanent fault applied (conductor on the ground)'}],
+hold:['Hold Close (S1)','pri',()=>{S.hold=true;S.ncl=0;return'Close push-button S1 pressed and held'}],rel:['Release Close','',()=>{S.hold=false;return'Close push-button S1 released'}]};
+const WI={wire:['Trip-coil wire broken','wire'],dc:['DC supply off','dc'],stuck:['Breaker Q1 stuck (fails to open)','stuck'],aroff:['Auto-reclose switched off','aroff'],noap:['Anti-pumping relay K94 faulty','noap']};
 function doAct(k){SEEN['act_'+k]=true;if(k==='close'&&S.k86&&!S.fault)SEEN.blocked=true;const m=ACT[k][2]();if(m){tAct=0;addLog(m,1)}}
-function start(clearLog=true){const keep=S?{wire:S.wire,stuck:S.stuck}:{};S=fresh();if(!clearLog){S.wire=keep.wire||false;S.stuck=keep.stuck||false}S.dc=!($('w-dc')&&$('w-dc').checked);tAct=0;log=[];SEEN={};solve();$('log').innerHTML=`<li><time>—</time>Ready. Breaker closed, no fault${S.lit.h1?', supervision lamp lit':''}.</li>`;pv=snap();prevKey=''}
+function start(clearLog=true){S=fresh();ex.wi.forEach(k=>{if(k!=='dc'&&$('w-'+k))S[WI[k][1]]=$('w-'+k).checked});S.dc=!($('w-dc')&&$('w-dc').checked);tAct=0;log=[];SEEN={};solve();$('log').innerHTML=`<li><time>—</time>Ready. Breaker closed, no fault${S.lit.h1?', supervision lamp lit':''}.</li>`;pv=snap();prevKey=''}
 function pick(i){ex=EX[i];document.querySelectorAll('#exs button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});
 $('intro').textContent=ex.intro;$('acts').innerHTML=ex.acts.map(k=>`<button class="${ACT[k][1]}" data-a="${k}">${ACT[k][0]}</button>`).join('');
 $('wi').innerHTML='<b>What if…</b>'+ex.wi.map(k=>`<label><input type="checkbox" id="w-${k}"> ${WI[k][0]}</label>`).join('');
