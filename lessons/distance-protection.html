@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Distance protection (21) explained: zones, mho and quadrilateral on the R-X diagram</title>
+<meta name="description" content="Learn how distance protection (ANSI 21) works: impedance measurement, zone 1, 2 and 3 reach and timing, mho and quadrilateral characteristics, fault resistance and infeed. Worked example and interactive R-X diagram simulator."><link rel="canonical" href="https://simryb.com/lessons/distance-protection"><link rel="stylesheet" href="../style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>.sim{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:18px 0}.sim svg{width:100%;height:auto;display:block;color:var(--fg)}svg text{fill:currentColor;font:13px system-ui}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0}.ctl label,.lb{font-size:13px;color:var(--mut);display:block}.ctl output{color:var(--fg);font-weight:700}.ctl input[type=range]{width:100%}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--bd);border-radius:9px;overflow:hidden}.seg button{flex:1 1 150px;border:0;border-right:1px solid var(--bd);background:var(--bg);color:var(--fg);padding:8px 6px;font:inherit;font-size:15px;cursor:pointer}.seg button.on{background:#2563eb;color:#fff}
+.pane{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:6px;margin-top:12px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}@media(max-width:600px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}.kpi>div{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}.kpi small{color:var(--mut);display:block;font-size:12px}.kpi b{font-size:18px}
+.msg{padding:10px 12px;border-radius:10px;font-weight:600;font-size:15px;margin-top:12px}
+.zt{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}.zt th,.zt td{border:1px solid var(--bd);padding:7px 9px;text-align:left}.zt th{background:var(--card)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}</style></head>
+<body data-root="../"><div id="hd"></div><main class="w"><p class="eyebrow">Lesson 5 · Line protection</p><h1>Distance protection (21) explained</h1>
+<p class="lead">A distance relay divides the voltage at its location by the current it sees. The result is an <b>impedance</b>, and on a line impedance is proportional to length. So the relay can tell, from one end only, roughly <b>how far away</b> the fault is, and trip fast for faults on its own line and slower for faults further away. It is the main protection for transmission and sub-transmission lines.</p>
+
+<h2>How it works, in plain words</h2>
+<p>A line has an impedance per kilometre, for example 0.08 + j0.40 Ω/km. A bolted fault 30 km from the relay leaves 30 km of line between the relay and the fault, so the relay measures:</p>
+<p class="formula">Z = V / I = 30 km × (0.08 + j0.40) Ω/km = 2.4 + j12 Ω</p>
+<p>Load current does not look like this. Under load the relay sees the whole network beyond it, a large impedance (often more than 100 Ω on a 132 kV line) at a small angle. A fault pulls the measured impedance down and swings its angle towards the line angle (typically 70° to 85°). The relay trips when the measured point falls inside a shape drawn on the <b>R-X diagram</b>, the plane of resistance R against reactance X.</p>
+<div class="box key"><span class="t">The one idea to keep</span>Overcurrent relays ask “how big is the current?”, which depends on the source. A distance relay asks “how far away is the fault?”, which depends only on the line. That makes its reach almost independent of how strong the source is.</div>
+
+<h2>Zones: why one reach is not enough</h2>
+<p>The relay cannot measure exactly. CT and VT errors, inaccurate line data and the relay’s own tolerance add up to roughly 10–20%. If zone 1 were set to 100% of the line, a fault just past the remote busbar could look like it was on our line, and we would trip instantly for a fault that belongs to the next relay. So distance relays use several zones, each with its own reach and delay:</p>
+<table class="zt"><tr><th>Zone</th><th>Typical reach</th><th>Typical delay</th><th>Job</th></tr>
+<tr><td><span class="dot" style="background:#2563eb"></span>Zone 1</td><td>80% of the protected line</td><td>none (instant)</td><td>Fast trip for most of the line, never past the remote end</td></tr>
+<tr><td><span class="dot" style="background:#ca8a04"></span>Zone 2</td><td>at least 120% of the protected line</td><td>about 0.3–0.4 s</td><td>Covers the last 20% of our line and the remote busbar; backs up the remote busbar protection</td></tr>
+<tr><td><span class="dot" style="background:#9333ea"></span>Zone 3</td><td>our line + about 120% of the next line</td><td>about 0.8–1.0 s</td><td>Remote back-up if the next line’s protection or breaker fails</td></tr></table>
+<p>Zone 2 must reach past the remote busbar with margin, but should not reach past the far end of the <b>next</b> line’s zone 1. Otherwise both zone 2s could race for the same fault. Zone 3 must stay clear of the load impedance (see below).</p>
+<div class="box warn"><span class="t">The last 20% of the line</span>A fault in the last 20% of the line is in zone 1 of the remote relay but only in zone 2 of ours, so our end trips about 0.3 s late. On important lines a <b>communication scheme</b> fixes this: each end tells the other “I see a forward fault” (permissive schemes such as POTT or PUTT), or “do not trip, it is behind me” (blocking schemes), so both ends trip instantly for any fault on the line.</div>
+
+<h2>Mho and quadrilateral characteristics</h2>
+<ul>
+<li><b>Mho:</b> a circle that passes through the origin, with its diameter along the line angle and equal to the reach. It is inherently directional (it does not reach behind the relay) and it is narrow in the resistive direction, so it stays away from load. Its weakness is <b>fault resistance</b>: an arc or a tower footing adds resistance, pushes the point to the right, and can push it out of the circle.</li>
+<li><b>Quadrilateral:</b> a four-sided shape. The top line sets the reactance reach, and the right-hand side sets the <b>resistive reach</b> separately. It covers much more fault resistance, which is why it is preferred for earth faults and short lines, but the resistive reach must be kept below the load impedance.</li>
+</ul>
+
+<h2>What makes the relay see a fault in the wrong place</h2>
+<ul>
+<li><b>Fault resistance R<sub>f</sub>.</b> The relay sees <span class="eq">Z = x·Z<sub>L</sub> + R<sub>f</sub></span>. The point moves right, out of a mho circle first.</li>
+<li><b>Infeed from the far end.</b> Current from the remote source also flows through R<sub>f</sub> (and, for faults beyond the next busbar, through the next line), but our relay does not measure it. With remote current I<sub>B</sub> and our current I<sub>A</sub>, the fault resistance looks <span class="eq">(1 + I<sub>B</sub>/I<sub>A</sub>)</span> times bigger. The relay <b>underreaches</b>: faults look further away than they are.</li>
+<li><b>Earth faults.</b> The earth loop includes the return path, so the relay needs the <b>residual compensation factor</b> <span class="eq">k<sub>0</sub> = (Z<sub>0</sub> − Z<sub>1</sub>) / 3Z<sub>1</sub></span>. Without it, earth faults look further away.</li>
+<li><b>Loss of VT voltage.</b> If a VT fuse blows, the relay sees zero voltage and therefore zero impedance, which looks like a close-up fault. VT supervision must block the distance element (see the <a href="/lessons/what-is-a-vt">VT lesson</a>).</li>
+<li><b>Power swings.</b> After a disturbance the impedance can sweep slowly across the zones without any fault. Power swing blocking (68) detects the slow movement and blocks tripping.</li>
+</ul>
+<div class="box tip"><span class="t">Load encroachment</span>Load impedance is about <span class="eq">Z<sub>load</sub> = kV² / MVA</span>. A 132 kV line carrying 120 MVA presents <span class="eq">132² / 120 = 145 Ω</span> at the load power-factor angle. Zone 3, the largest zone, must stay well clear of the lowest load impedance expected in an emergency (high load at low voltage). Modern relays add a load blinder that cuts the load area out of the zone.</div>
+
+<h2>How an expert thinks about distance protection</h2>
+<ol class="steps">
+<li><b>Get the line data right first.</b> Positive and zero sequence impedance, length, and the impedances of the adjacent lines. Every reach is a percentage of these.</li>
+<li><b>Work in secondary ohms on the relay.</b> <span class="eq">Z<sub>sec</sub> = Z<sub>prim</sub> × CT ratio / VT ratio</span>. Getting this ratio upside down is the classic mistake.</li>
+<li><b>Set zone 1 to underreach,</b> zone 2 to overreach the remote bus with margin but not the next line’s zone 1, and zone 3 to back up the next line without reaching into load.</li>
+<li><b>Check the resistive coverage</b> needed for the expected arc and tower footing resistance, including the infeed multiplication.</li>
+<li><b>Decide the scheme:</b> stepped zones alone, or a communication scheme for instant tripping over 100% of the line.</li>
+<li><b>Check the supporting functions:</b> VT supervision, power swing blocking, switch-onto-fault, and the directional elements.</li>
+</ol>
+
+<h2>Worked example</h2>
+<p>A 132 kV line A–B is 60 km long, with <span class="eq">z<sub>1</sub> = 0.08 + j0.40 Ω/km</span>. The next line, B–C, is 40 km of the same conductor. The CT at A is 600/1 A and the VT is 132 kV / 110 V.</p>
+<ol class="steps">
+<li><b>Line impedance:</b> <span class="eq">Z<sub>AB</sub> = 60 × (0.08 + j0.40) = 4.8 + j24 Ω = 24.48 Ω ∠78.7°</span>. Line B–C: <span class="eq">16.32 Ω ∠78.7°</span>.</li>
+<li><b>Primary to secondary:</b> CT ratio 600, VT ratio 132 000 / 110 = 1200, so <span class="eq">Z<sub>sec</sub> = Z<sub>prim</sub> × 600 / 1200 = 0.5 × Z<sub>prim</sub></span>. The line is 12.24 Ω secondary.</li>
+<li><b>Zone 1 = 80%:</b> <span class="eq">0.8 × 24.48 = 19.58 Ω</span> primary, <b>9.79 Ω</b> secondary, instant.</li>
+<li><b>Zone 2 = 120%:</b> <span class="eq">1.2 × 24.48 = 29.37 Ω</span> primary, <b>14.69 Ω</b> secondary, 0.3 s. Check against the next line: its zone 1 reaches <span class="eq">24.48 + 0.8 × 16.32 = 37.5 Ω</span> from A, so our zone 2 (29.4 Ω) stops well short of it. Good.</li>
+<li><b>Zone 3 = line A–B + 120% of B–C:</b> <span class="eq">24.48 + 1.2 × 16.32 = 44.06 Ω</span> primary, <b>22.03 Ω</b> secondary, 0.8 s. The load impedance of about 145 Ω is far outside it.</li>
+<li><b>A fault at 75% (45 km) through 5 Ω, mho zones:</b> the relay sees <span class="eq">0.75 × (4.8 + j24) + 5 = 8.6 + j18 Ω</span>. The zone 1 circle has centre <span class="eq">(1.92, 9.60)</span> and radius 9.79 Ω; the point is 10.7 Ω from the centre, so it is <b>outside</b> zone 1 and the line trips in zone 2 time. At this location the mho zone 1 covers only about 3.3 Ω of fault resistance.</li>
+<li><b>The same fault with a quadrilateral</b> zone 1 (X reach 19.2 Ω, R reach 10 Ω): the reactance 18 Ω is below 19.2 Ω, and the resistance 8.6 Ω is inside the right-hand boundary, so it trips <b>instantly</b>.</li>
+</ol>
+
+<h2>Distance protection simulator</h2>
+<p>The worked example is loaded: relay at A, line A–B of 60 km, line B–C of 40 km. Values are in primary ohms. Move the fault along the lines, add fault resistance and infeed, and watch the point on the R-X diagram. Try the 45 km, 5 Ω fault with mho and then quadrilateral. Then add infeed and watch a zone 2 fault on line B–C slip into zone 3 or out of reach.</p>
+<div class="sim">
+<span class="lb" id="chl">Characteristic</span><div class="seg" id="ch" role="group" aria-labelledby="chl"><button data-c="mho" class="on" aria-pressed="true">Mho</button><button data-c="quad" aria-pressed="false">Quadrilateral</button></div>
+<div class="ctl">
+<div><label for="d">Fault location from A: <output id="dv"></output></label><input type="range" id="d" min="1" max="100" step="1" value="45"></div>
+<div><label for="rf">Fault resistance R<sub>f</sub>: <output id="rfv"></output></label><input type="range" id="rf" min="0" max="30" step="0.5" value="5"></div>
+<div><label for="k">Infeed from the far side, I<sub>B</sub>/I<sub>A</sub>: <output id="kv"></output></label><input type="range" id="k" min="0" max="2" step="0.1" value="0"></div>
+</div>
+<details><summary>Zone settings</summary><div class="ctl">
+<div><label for="z1">Zone 1 reach: <output id="z1v"></output></label><input type="range" id="z1" min="50" max="100" step="5" value="80"></div>
+<div><label for="z2">Zone 2 reach: <output id="z2v"></output></label><input type="range" id="z2" min="100" max="200" step="5" value="120"></div>
+<div><label for="z3">Zone 3 reach: <output id="z3v"></output></label><input type="range" id="z3" min="120" max="300" step="5" value="180"></div>
+<div id="rw"><label for="rr">Quadrilateral R reach: <output id="rrv"></output></label><input type="range" id="rr" min="2" max="30" step="1" value="10"></div>
+</div></details>
+<div class="pane"><svg id="sl" viewBox="0 0 670 150" role="img" aria-label="Single-line diagram with fault position and zone reaches"></svg></div>
+<div class="pane"><svg id="rx" viewBox="0 0 640 560" role="img" aria-label="R-X diagram with zones and the measured impedance"></svg></div>
+<div class="kpi"><div><small>Measured impedance</small><b id="kz"></b></div><div><small>R, X</small><b id="krx"></b></div><div><small>Zone</small><b id="kzn"></b></div><div><small>Trip time</small><b id="kt"></b></div></div>
+<div class="msg" id="msg" aria-live="polite"></div>
+</div>
+
+<h2>Common mistakes</h2>
+<ul>
+<li><b>CT and VT ratio upside down</b> when converting to secondary ohms. The reaches end up wrong by the square of the ratio, often a factor of 4 or more.</li>
+<li><b>Zone 1 at 100%</b> or more, so it trips instantly for faults on the next line.</li>
+<li><b>Wrong or missing k<sub>0</sub>,</b> so earth faults are seen too far or too near.</li>
+<li><b>Zone 2 overlapping the next line’s zone 1</b> on a short next line, so both relays trip with the same delay.</li>
+<li><b>Zone 3 or the resistive reach set into the load area,</b> so the line trips on heavy load during an emergency, when it is needed most.</li>
+<li><b>VT supervision disabled or not wired,</b> so a blown VT fuse trips a healthy line.</li>
+<li><b>CT star point on the wrong side,</b> so the relay sees forward faults as reverse and reverse faults as forward.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<details><summary>1. Why is zone 1 set to about 80% and not 100% of the line?</summary><p>Because CT, VT, line data and relay errors can add up to 10–20%. At 100% a fault just past the remote busbar could fall inside zone 1 and trip instantly for a fault that belongs to the next line.</p></details>
+<details><summary>2. A fault occurs at 90% of the line. How quickly does each end trip without a communication scheme?</summary><p>The near end (A) sees it in zone 2 and trips after about 0.3 s. The far end (B) sees it at 10% of the line, in its zone 1, and trips instantly.</p></details>
+<details><summary>3. Why does a mho relay struggle with high-resistance faults?</summary><p>Fault resistance adds to the R part of the measured impedance and moves the point to the right. The mho circle is narrow in the R direction, especially near its reach point, so the point falls outside.</p></details>
+<details><summary>4. What does infeed from the remote end do to the measured impedance?</summary><p>It makes the fault look further away (underreach), because the remote current flows through the fault resistance, or through the next line, without being measured by our relay.</p></details>
+<details><summary>5. The relay uses CT 400/1 and VT 66 kV / 110 V. A primary reach of 10 Ω is how many secondary ohms?</summary><p>VT ratio = 600, CT ratio = 400. Z<sub>sec</sub> = 10 × 400 / 600 = 6.67 Ω.</p></details>
+
+<div class="box tip"><span class="t">Limits of this model</span>One phase-to-phase style loop in primary ohms, with a homogeneous line (both lines at the same angle). Fault resistance and infeed are taken as in phase with the relay current, so they only shift the point to the right or along the line; real remote infeed with a load angle also tilts it. No k<sub>0</sub>, mutual coupling, memory polarisation, power swing, load blinder or relay operating time is modelled. The quadrilateral shape is simplified, and the same R reach is used for every zone.</div>
+<div class="nextprev"><a class="btn o" href="/lessons/differential-protection">← Previous: Differential protection</a><a class="btn o" href="/">All lessons</a></div>
+</main><div id="ft"></div><script src="../site.js"></script>
+<script>
+const $=i=>document.getElementById(i);let ch='mho';
+const ANG=Math.atan2(0.40,0.08),ZKM=Math.hypot(0.08,0.40),L1=60,L2=40,ZL1=ZKM*L1;
+const C=[['#2563eb','Zone 1',0],['#ca8a04','Zone 2',0.3],['#9333ea','Zone 3',0.8]];
+const pol=(m,a)=>[m*Math.cos(a),m*Math.sin(a)];
+function quad(m,R){const X=m*Math.sin(ANG),dl=-15*Math.PI/180,dl2=115*Math.PI/180,ca=Math.cos(ANG),sa=Math.sin(ANG);
+// bottom: origin along -15deg until right boundary (R,0)+t(ca,sa)
+const s=(R*sa)/(Math.cos(dl)*sa-Math.sin(dl)*ca);const B=[s*Math.cos(dl),s*Math.sin(dl)];
+return[[0,0],B,[R+X/Math.tan(ANG),X],[X/Math.tan(dl2),X]]}
+function inPoly(p,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[e,f]=P[j];if((b>p[1])!==(f>p[1])&&p[0]<(e-a)*(p[1]-b)/(f-b)+a)c=!c}return c}
+function inZone(p,m,R){if(ch==='mho'){const[cx,cy]=pol(m/2,ANG);return Math.hypot(p[0]-cx,p[1]-cy)<m/2}return inPoly(p,quad(m,R))}
+function apparent(d,Rf,k){// d km from A
+if(d<=L1){const[r,x]=pol(ZKM*d,ANG);return[r+Rf*(1+k),x]}
+const[r1,x1]=pol(ZL1,ANG),[r2,x2]=pol(ZKM*(d-L1),ANG);return[r1+(1+k)*(r2+Rf),x1+(1+k)*x2]}
+function upd(){const d=+$('d').value,Rf=+$('rf').value,k=+$('k').value,R=+$('rr').value;
+const reach=[+$('z1').value,+$('z2').value,+$('z3').value].map(p=>p/100*ZL1);
+$('dv').textContent=d+' km'+(d<=L1?' (line A–B, '+Math.round(d/L1*100)+'%)':' (line B–C)');$('rfv').textContent=Rf+' Ω';$('kv').textContent=k.toFixed(1);
+['z1','z2','z3'].forEach((z,i)=>$(z+'v').textContent=$(z).value+'% = '+reach[i].toFixed(1)+' Ω');$('rrv').textContent=R+' Ω';$('rw').style.display=ch==='quad'?'':'none';
+const p=apparent(d,Rf,k),zn=reach.findIndex(m=>inZone(p,m,R)),ideal=reach.findIndex(m=>ZKM*d<m*(1-1e-9));
+$('kz').textContent=Math.hypot(...p).toFixed(1)+' Ω ∠'+(Math.atan2(p[1],p[0])*180/Math.PI).toFixed(0)+'°';$('krx').textContent=p[0].toFixed(1)+', '+p[1].toFixed(1)+' Ω';
+$('kzn').textContent=zn<0?'none':C[zn][1];$('kzn').style.color=zn<0?'':C[zn][0];$('kt').textContent=zn<0?'no trip':zn===0?'instant':C[zn][2]+' s';
+let msg,bg;const nm=i=>i<0?'no zone':C[i][1].toLowerCase();
+if(zn===ideal){bg='var(--ok-bg)';msg=zn<0?'Correct: the fault is beyond zone 3, so this relay leaves it to the protection further away.':d<=L1&&zn===1?'Zone 2: a fault in the last part of the line is cleared after the zone 2 delay, unless a communication scheme speeds it up.':d>L1?'Correct: the fault is on line B–C, so this relay only backs up the relay at B with a delay ('+nm(zn)+').':'Correct: the fault is on the protected line and inside zone 1, so it trips instantly.'}
+else{bg='var(--warn-bg)';msg=(zn<0?'Not detected: ':'Underreach: ')+'with zero fault resistance and no infeed this fault would be in '+nm(ideal)+', but '+(Rf>0&&k>0?'fault resistance and infeed push':Rf>0?'fault resistance pushes':'infeed pushes')+' the measured point '+(zn<0?'outside every zone.':'into '+nm(zn)+', so it trips later.')+(ch==='mho'&&Rf>0?' Try the quadrilateral characteristic.':'')}
+$('msg').textContent=msg;$('msg').style.background=bg;drawSL(d,reach);drawRX(p,reach,R,zn)}
+function drawSL(d,reach){const x0=40,W=560,km=v=>x0+v/(L1+L2)*W,y=46;
+let g=`<line x1="${x0}" y1="${y}" x2="${x0+W}" y2="${y}" stroke="var(--fg)" stroke-width="3"/>`;
+[[0,'A'],[L1,'B'],[L1+L2,'C']].forEach(([v,n])=>g+=`<line x1="${km(v)}" y1="${y-18}" x2="${km(v)}" y2="${y+18}" stroke="var(--fg)" stroke-width="6"/><text x="${km(v)}" y="${y-24}" text-anchor="middle" style="font-weight:700">${n}</text>`);
+g+=`<rect x="${km(0)+8}" y="${y+6}" width="30" height="20" rx="4" fill="var(--card)" stroke="var(--fg)" stroke-width="1.5"/><text x="${km(0)+23}" y="${y+21}" text-anchor="middle" style="font-size:12px;font-weight:700">21</text>`;
+g+=`<text x="${km(L1/2)}" y="${y-8}" text-anchor="middle" style="fill:var(--mut);font-size:12px">line A–B, 60 km</text><text x="${km(L1+L2/2)}" y="${y-8}" text-anchor="middle" style="fill:var(--mut);font-size:12px">line B–C, 40 km</text>`;
+const fx=km(d);g+=`<path d="M${fx-4} ${y+2}l10 14l-6 0l8 16l-18 -20l6 0l-6 -10z" fill="#facc15" stroke="#d92d20" stroke-width="1.5"/>`;
+reach.forEach((m,i)=>{const e=Math.min(km(m/ZKM),x0+W+30),yy=y+44+i*20;g+=`<line x1="${km(0)}" y1="${yy}" x2="${e}" y2="${yy}" stroke="${C[i][0]}" stroke-width="7" stroke-linecap="round" opacity=".85"/><text x="${e+6}" y="${yy+4}" style="font-size:12px;fill:${C[i][0]};font-weight:700">Z${i+1}</text>`});
+$('sl').innerHTML=g}
+function drawRX(p,reach,R,zn){const L=50,T=14,W=570,H=500,r0=-20,r1=60,x0=-10,x1=60,X=v=>L+(v-r0)/(r1-r0)*W,Y=v=>T+H-(v-x0)/(x1-x0)*H;
+let g='';for(let v=-20;v<=60;v+=10)g+=`<line x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${T+H}" stroke="var(--bd)"/><text x="${X(v)}" y="${T+H+16}" text-anchor="middle">${v}</text>`;
+for(let v=-10;v<=60;v+=10)g+=`<line x1="${L}" y1="${Y(v)}" x2="${L+W}" y2="${Y(v)}" stroke="var(--bd)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+g+=`<line x1="${X(0)}" y1="${T}" x2="${X(0)}" y2="${T+H}" stroke="var(--mut)"/><line x1="${L}" y1="${Y(0)}" x2="${L+W}" y2="${Y(0)}" stroke="var(--mut)"/>`;
+for(let i=2;i>=0;i--){const m=reach[i],c=C[i][0];if(ch==='mho'){const[cx,cy]=pol(m/2,ANG),sx=W/(r1-r0),sy=H/(x1-x0);g+=`<ellipse cx="${X(cx)}" cy="${Y(cy)}" rx="${m/2*sx}" ry="${m/2*sy}" fill="${c}" fill-opacity=".07" stroke="${c}" stroke-width="2.5"/>`}
+else g+=`<path d="M${quad(m,R).map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('L')}Z" fill="${c}" fill-opacity=".07" stroke="${c}" stroke-width="2.5"/>`}
+const[bR,bX]=pol(ZL1,ANG),[cR,cX]=pol(ZKM*(L1+L2),ANG);
+g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(cR)}" y2="${Y(cX)}" stroke="var(--fg)" stroke-width="2" stroke-dasharray="6 4"/>`;
+[[0,0,'A'],[bR,bX,'B'],[cR,cX,'C']].forEach(([r,x,n])=>g+=`<circle cx="${X(r)}" cy="${Y(x)}" r="4" fill="var(--fg)"/><text x="${X(r)-8}" y="${Y(x)+4}" text-anchor="end" style="font-weight:700">${n}</text>`);
+C.forEach(([c,n],i)=>g+=`<rect x="${L+12}" y="${T+10+i*20}" width="12" height="12" rx="3" fill="${c}"/><text x="${L+30}" y="${T+21+i*20}">${n}</text>`);
+const ox=p[0]>r1||p[1]>x1,px=X(Math.min(p[0],r1-.8)),py=Y(Math.min(p[1],x1-.8)),col=zn<0?'#d92d20':C[zn][0];
+g+=`<circle cx="${px}" cy="${py}" r="8" fill="${col}" stroke="var(--bg)" stroke-width="2"/><text x="${px-12}" y="${py-12}" text-anchor="end" style="font-weight:700;fill:${col}">fault${ox?' (off the chart)':''}</text>`;
+g+=`<text x="${L+W/2}" y="${T+H+34}" text-anchor="middle">R (Ω, primary)</text><text transform="translate(14 ${T+H/2}) rotate(-90)" text-anchor="middle">X (Ω, primary)</text>`;
+$('rx').innerHTML=g}
+['d','rf','k','z1','z2','z3','rr'].forEach(i=>$(i).oninput=upd);
+document.querySelectorAll('#ch button').forEach(b=>b.onclick=()=>{ch=b.dataset.c;document.querySelectorAll('#ch button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});upd()});
+upd();
+</script></body></html>
