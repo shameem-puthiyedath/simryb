@@ -1,41 +1,33 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Power system protection explained: relays, CTs, VTs, simulators and calculators</title>
 <meta name="description" content="Free power system protection lessons with simulators: CT and VT basics, IDMT overcurrent grading, differential (87) and distance (21) protection, a trip circuit scheme simulator, and a CT sizing calculator. Plain words, real numbers."><link rel="canonical" href="https://simryb.com/"><link rel="stylesheet" href="style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"></head>
 <body data-root=""><div id="hd"></div><main class="w">
-<section class="hero"><h1>Power system protection, explained by doing</h1><p>Free lessons for protection engineers, technicians and students. One idea at a time, a worked example with real numbers, then a simulator where you can change the settings and break things safely.</p>
-<a class="btn" href="/lessons/what-is-a-ct">Start with lesson 1</a><a class="btn o" href="/labs/protection-schemes">Try the scheme simulator</a></section>
-
-<h2>The whole subject in three steps</h2>
-<p>Every protection system, from a small feeder to a transmission line, does the same three things. The lessons follow that order.</p>
-<ol class="path">
-<li><a href="#measure"><span>1</span><b>Measure</b><small>CTs and VTs scale the primary current and voltage down to values a relay can read.</small></a></li>
-<li><a href="#decide"><span>2</span><b>Decide</b><small>The relay looks at those values and decides: is this a fault, is it mine, and how long should I wait?</small></a></li>
-<li><a href="#act"><span>3</span><b>Act</b><small>The control scheme carries the decision to the breaker through DC wiring, contacts and coils.</small></a></li>
-</ol>
-
-<h2 id="measure">1 · Measure</h2>
+<section class="hero"><h1>Learn power system protection by doing</h1><p>Short lessons for protection and control engineers and technicians. Each one explains the idea in plain words, works through a real example, then lets you change the settings and see what happens.</p>
+<a class="btn" href="/lessons/what-is-a-ct">Start with current transformers</a></section>
+<h2>Lessons</h2>
+<p>Take them in order: the first two cover how a relay measures current and voltage, and the next two build on them.</p>
 <div class="cards">
-<a class="card" href="/lessons/what-is-a-ct"><span class="tag">Lesson 1 · CT</span><b>What is a CT and how does it work?</b><small class="q">Why is an open CT secondary dangerous, and why can a CT give the relay the wrong current during a big fault?</small><span class="has">Simulator · worked example · quiz</span></a>
-<a class="card" href="/lessons/what-is-a-vt"><span class="tag">Lesson 2 · VT</span><b>What is a VT and how does it work?</b><small class="q">What happens to the three phase voltages during an earth fault, and what does the broken-delta winding show?</small><span class="has">Phasor simulator · worked example · quiz</span></a>
+<a class="card" href="/lessons/what-is-a-ct"><span class="tag">1 · Measurement</span><b>What is a CT and how does it work?</b><small>How a current transformer feeds a relay, why it can saturate, and why its secondary must never be opened.</small>
+<ul><li>Ratio and ampere-turns</li><li>Burden, knee point and saturation</li><li>CT simulator</li></ul></a>
+<a class="card" href="/lessons/what-is-a-vt"><span class="tag">2 · Measurement</span><b>What is a VT and how does it work?</b><small>How a voltage transformer feeds a relay, what earth faults do to the voltages, and why its secondary must never be shorted.</small>
+<ul><li>Star and broken-delta windings</li><li>Earthed vs isolated systems</li><li>Phasor simulator</li></ul></a>
+<a class="card" href="/lessons/idmt-curves"><span class="tag">3 · Overcurrent</span><b>IDMT curves and relay grading</b><small>How an overcurrent relay decides how long to wait, and how to set two relays so only the nearest one trips.</small>
+<ul><li>Pickup, TMS and curve type</li><li>Worked grading example</li><li>Time calculator and log-log graph</li></ul></a>
+<a class="card" href="/lessons/differential-protection"><span class="tag">4 · Unit protection</span><b>Differential protection (87)</b><small>How a relay compares current in with current out, stays stable on heavy external faults, and copes with transformer inrush.</small>
+<ul><li>Dual-slope bias characteristic</li><li>Transformer ratio, vector group and inrush</li><li>Bias characteristic simulator</li></ul></a>
+<a class="card" href="/lessons/distance-protection"><span class="tag">5 · Line protection</span><b>Distance protection (21)</b><small>How a relay measures impedance to tell how far away a fault is, and why it uses zones 1, 2 and 3 with different delays.</small>
+<ul><li>Zone reach and timing</li><li>Mho and quadrilateral on the R-X diagram</li><li>Fault resistance and infeed simulator</li></ul></a>
+<a class="card" href="/lessons/secondary-injection-testing"><span class="tag">6 · Testing</span><b>Secondary injection testing</b><small>How to test an overcurrent relay with a test set: isolate safely, then check pickup, drop-off, IDMT timing and the high-set.</small>
+<ul><li>Safe isolation with the test block</li><li>Finding the curve and TMS from two shots</li><li>Virtual test set with a mystery relay</li></ul></a>
 </div>
-
-<h2 id="decide">2 · Decide</h2>
+<h2 id="tools">Tools</h2>
+<p>Quick calculators and a scheme simulator for everyday protection work. Each one shows its working.</p>
 <div class="cards">
-<a class="card" href="/lessons/idmt-curves"><span class="tag">Lesson 3 · Overcurrent 50/51</span><b>IDMT curves and relay grading</b><small class="q">How do two relays in series agree that only the nearest one trips?</small><span class="has">IDMT calculator · grading example · Excel formulas</span></a>
-<a class="card" href="/lessons/differential-protection"><span class="tag">Lesson 4 · Differential 87</span><b>Differential protection</b><small class="q">How does a relay trip instantly for an internal fault but ignore a huge fault just outside its zone?</small><span class="has">Bias characteristic simulator · inrush blocking · quiz</span></a>
-<a class="card" href="/lessons/distance-protection"><span class="tag">Lesson 5 · Distance 21</span><b>Distance protection</b><small class="q">How can a relay at one end of a line tell how far away the fault is?</small><span class="has">R-X diagram simulator · zone settings example · quiz</span></a>
+<a class="card" href="/tools/ct-sizing"><span class="tag">Tool · Measurement</span><b>CT sizing calculator</b><small>Will this CT saturate at the maximum fault? Checks the knee-point voltage (class PX) or ALF (class 5P) against the CT, lead and relay burden.</small>
+<ul><li>Lead and relay burden</li><li>Pass or fail with margin</li><li>Maximum lead length and minimum cable size</li></ul></a>
+<a class="card" href="/lessons/idmt-curves#calculator"><span class="tag">Tool · Overcurrent</span><b>IDMT relay calculator</b><small>Operating time for IEC standard, very, extremely and long-time inverse curves, with a grading check between two relays.</small>
+<ul><li>IEC curves A, B and C, and LTI</li><li>Log-log graph</li><li>Excel formulas</li></ul></a>
+<a class="card" href="/labs/protection-schemes"><span class="tag">Lab · Control</span><b>Protection scheme simulator</b><small>Operate real DC control schemes drawn with IEC symbols: trip, close, lockout 86, trip circuit supervision, breaker failure, auto-reclose and anti-pumping. Watch the current flow, millisecond by millisecond.</small>
+<ul><li>Seven examples, beginner first</li><li>Guided tasks with explanations</li><li>Faults to try: broken wire, DC off, stuck breaker</li></ul></a>
 </div>
-
-<h2 id="act">3 · Act</h2>
-<div class="cards">
-<a class="card" href="/labs/protection-schemes"><span class="tag">Lab · Control schemes</span><b>Protection scheme simulator</b><small class="q">What actually happens between the relay contact closing and the breaker opening, and what if a wire is broken?</small><span class="has">Trip and close circuits · lockout 86 · trip circuit supervision · breaker failure 50BF · guided tasks</span></a>
-</div>
-
-<h2 id="tools">Calculators</h2>
-<p>For quick checks at work. Each one shows its working, so you can see where the answer comes from.</p>
-<div class="cards">
-<a class="card" href="/tools/ct-sizing"><span class="tag">Tool · CT sizing</span><b>CT sizing calculator</b><small class="q">Will this CT saturate at maximum fault current, with your lead length and relay burden?</small><span class="has">Knee point (PX) and ALF (5P) · maximum lead length · minimum cable size</span></a>
-<a class="card" href="/lessons/idmt-curves#calculator"><span class="tag">Tool · Overcurrent</span><b>IDMT relay calculator</b><small class="q">How long will the relay take to trip at this current, and is the grading margin enough?</small><span class="has">IEC curves A, B, C and LTI · log-log graph · two-relay check</span></a>
-</div>
-
-<div class="box key"><span class="t">How each lesson works</span>First the idea in plain words. Then a worked example you can follow with a calculator. Then a simulator: change one thing, predict what will happen, and check. Each lesson ends with a few questions an experienced engineer would ask you.</div>
+<div class="box key"><span class="t">How to use these lessons</span>Read the short explanation, follow the worked example with a calculator, then use the simulator to test your own “what if” questions. Each lesson ends with quick questions so you can check yourself.</div>
 </main><div id="ft"></div><script src="site.js"></script></body></html>

@@ -48,12 +48,3 @@ footer{margin:50px 0 24px;color:var(--mut);font-size:14px;border-top:1px solid v
 .flow{stroke-dasharray:10 8;animation:mv 1.2s linear infinite}.flow2{stroke-dasharray:6 6;animation:mv 1.8s linear infinite}@keyframes mv{to{stroke-dashoffset:-32}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flow,.flow2{animation:none}.card{transition:none}.card:hover{transform:none}}
 iframe{width:100%;height:82vh;border:1px solid var(--bd);border-radius:10px}
-.path{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:none}
-.path a{position:relative;display:block;height:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px 14px 62px;text-decoration:none;color:var(--fg)}
-.path a:hover{border-color:var(--b)}
-.path span{position:absolute;left:14px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--b);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
-.path b{display:block;font-size:18px}.path small{display:block;color:var(--mut);line-height:1.45;margin-top:2px}
-.path li:not(:last-child) a::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--mut);font-weight:700;z-index:1}
-@media(max-width:700px){.path{grid-template-columns:1fr}.path li:not(:last-child) a::after{content:"↓";right:auto;left:26px;top:auto;bottom:-15px;transform:none}}
-.card small.q{color:var(--fg);font-size:15px}
-.card .has{display:block;margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd);font-size:13px;color:var(--mut)}
