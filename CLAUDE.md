@@ -8,6 +8,7 @@ Static website (plain HTML, CSS, JS, no build step) about power system protectio
 - `tools/*.html`: one file per calculator, listed in the Tools section of `index.html` (`/#tools`)
 - `labs/*.html`: interactive simulators (such as the protection scheme simulator), also listed in the Tools section
 - `style.css`, `site.js`: shared styling, and the header, footer and site name (the name is set only in `site.js`)
+- `contact.html`: contact page (`/contact`), linked from the header and footer in `site.js`. The email address is assembled in its script so it is not plain text in the HTML.
 - `sitemap.xml`, `robots.txt`, favicon and logo files at the top level
 - `.github/search-console/`: Search Console automation (sitemap submit, index status, weekly report), run by `.github/workflows/search-console.yml`. `.assetsignore` keeps `.github` off the live site.
 
