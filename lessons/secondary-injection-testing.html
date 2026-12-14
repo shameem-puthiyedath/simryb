@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Secondary injection testing: how to test an overcurrent relay (with simulator)</title>
+<meta name="description" content="Learn relay secondary injection testing step by step: isolating trip and CT circuits, pickup and drop-off tests, IDMT timing tests, high-set testing, and finding unknown relay settings. Practise on a virtual relay test set."><link rel="canonical" href="https://simryb.com/lessons/secondary-injection-testing"><link rel="stylesheet" href="../style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>.sim{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:18px 0}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--bd);border-radius:9px;overflow:hidden}.seg button{flex:1 1 200px;border:0;border-right:1px solid var(--bd);background:var(--bg);color:var(--fg);padding:8px 6px;font:inherit;font-size:15px;cursor:pointer}.seg button.on{background:#2563eb;color:#fff}
+.panel{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:12px}.panel h3{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row+.row{margin-top:8px}
+.sw{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:9px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer;text-align:left}.sw b{display:block;font-size:13px;color:var(--mut);font-weight:600}.sw.ok{border-color:var(--ok-bd);background:var(--ok-bg)}.sw.bad{border-color:var(--warn-bd);background:var(--warn-bg)}
+.tb button{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:9px;padding:8px 12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}.tb button.pri{background:#2563eb;border-color:#2563eb;color:#fff}.tb button:disabled{opacity:.45;cursor:not-allowed}
+.num{width:90px;padding:7px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--fg);font:inherit;font-size:16px}
+.disp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.disp>div{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}.disp small{display:block;color:var(--mut);font-size:12px}.disp b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px}
+.relay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}@media(max-width:560px){.relay{grid-template-columns:1fr}}
+.leds{display:flex;gap:14px;flex-wrap:wrap}.led{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600}.led i{width:16px;height:16px;border-radius:50%;background:var(--bd);border:1px solid var(--mut)}.led.y i{background:#f59e0b;box-shadow:0 0 8px #f59e0b}.led.r i{background:#dc2626;box-shadow:0 0 8px #dc2626}
+.set{font-size:15px;margin:0;border:0}.set td{padding:2px 10px 2px 0;border:0}@media(max-width:560px){.disp b{font-size:16px}}.set td:first-child{color:var(--mut)}
+.res{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.res th,.res td{border-bottom:1px solid var(--bd);padding:5px 6px;text-align:left}.res th{color:var(--mut);font-weight:600}.res .p{color:#16a34a;font-weight:700}.res .f{color:#dc2626;font-weight:700}
+.msg{padding:10px 12px;border-radius:10px;font-weight:600;font-size:15px;margin-top:10px}.hide{display:none}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.ans label{font-size:13px;color:var(--mut)}.ans input,.ans select{width:100%;box-sizing:border-box;padding:7px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--fg);font:inherit}
+.zt{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}.zt th,.zt td{border:1px solid var(--bd);padding:7px 9px;text-align:left}.zt th{background:var(--card)}</style></head>
+<body data-root="../"><div id="hd"></div><main class="w"><p class="eyebrow">Lesson 6 · Testing</p><h1>Secondary injection testing: how to test an overcurrent relay</h1>
+<p class="lead">You cannot wait for a real fault to find out whether a relay works. Instead, a <b>relay test set</b> injects carefully controlled currents and voltages straight into the relay’s secondary terminals, the same values the CTs and VTs would deliver during a fault, and times how quickly the relay trips. This is <b>secondary injection</b>, and it is most of what a protection test engineer does during commissioning and maintenance.</p>
+
+<h2>Primary or secondary injection?</h2>
+<ul>
+<li><b>Primary injection</b> drives a large current (hundreds of amps) through the primary conductor. It tests the whole chain, CT, wiring and relay, together, and proves the CT ratio and polarity. It is slow and needs heavy equipment, so it is mostly done once, at commissioning.</li>
+<li><b>Secondary injection</b> feeds the relay directly at secondary level (1 A or 5 A). The test set is portable and very accurate, so you can test every setting and every curve point. This is the routine test.</li>
+</ul>
+<p>A modern test set, such as the OMICRON CMC 356, Megger Freja or Doble F6150, has several current and voltage outputs, binary inputs that watch the relay’s contacts, and a timer. The basic idea is the same on all of them: <b>switch on a current, start the timer, and stop it when the relay’s trip contact closes</b>.</p>
+
+<h2>Before you inject anything</h2>
+<div class="box warn"><span class="t">Isolate first. Most testing accidents happen here.</span>
+<ol style="margin:6px 0 0">
+<li><b>Open the trip links</b> (or the trip isolation in the test block). Otherwise the relay will trip the real breaker, and with breaker-failure or intertrip outputs it can trip a whole busbar.</li>
+<li><b>Short the CT secondaries before you disconnect anything.</b> On a live circuit the test plug short-circuits the CT side first, then connects your test set to the relay side. Never open a live CT secondary: the voltage can rise to thousands of volts.</li>
+<li><b>Isolate the VT side</b> when you inject voltage, by removing the VT fuses or links. Otherwise your test voltage is fed backwards into the VT and stepped up to primary voltage.</li>
+<li><b>Tell the control room</b> and isolate alarms and other outputs that would send signals to SCADA or to other stations.</li>
+</ol></div>
+
+<h2>The four tests on an overcurrent relay</h2>
+<table class="zt"><tr><th>Test</th><th>How</th><th>What it proves</th></tr>
+<tr><td><b>Pickup</b></td><td>Ramp the current up slowly until the <b>start</b> output operates</td><td>The relay starts at its setting I<sub>s</sub></td></tr>
+<tr><td><b>Drop-off</b></td><td>Ramp back down until the start output resets</td><td>It resets cleanly, normally at about 95% of pickup</td></tr>
+<tr><td><b>Timing</b></td><td>Step the current to 2×, 5× and 10× I<sub>s</sub> and time the trip</td><td>It follows the right curve with the right TMS</td></tr>
+<tr><td><b>High-set (I&gt;&gt;)</b></td><td>Step just below and just above its setting</td><td>The instantaneous element picks up at its setting and trips fast</td></tr></table>
+<p>Two habits of experienced testers:</p>
+<ul>
+<li><b>Use the start output for pickup tests,</b> not the trip output. During a slow ramp the current sits just above pickup for a while, and the IDMT element would trip after many seconds, which tells you nothing about the pickup value.</li>
+<li><b>Block the high-set element when you test the curve at high multiples.</b> At 10× I<sub>s</sub> the high-set may operate first, and you would be timing the wrong element. Put it back afterwards.</li>
+</ul>
+
+<h2>Reading the results</h2>
+<p>Each measured time is compared with the time from the IEC formula <span class="eq">t = TMS × k / ((I/I<sub>s</sub>)<sup>α</sup> − 1)</span>. A typical acceptance limit is <b>±5% or ±40 ms, whichever is greater</b>.</p>
+<p>If you do not know which curve is set, the <b>ratio of the trip times at 2× and 10× I<sub>s</sub></b> tells you, because the TMS cancels out:</p>
+<table class="zt"><tr><th>Curve</th><th>t(2×) / t(10×)</th></tr><tr><td>Standard inverse (SI)</td><td>3.38</td></tr><tr><td>Very inverse (VI)</td><td>9.0</td></tr><tr><td>Extremely inverse (EI)</td><td>33</td></tr></table>
+<p>Once you know the curve, <span class="eq">TMS = measured time ÷ time for TMS 1</span>.</p>
+
+<h2>Worked example</h2>
+<p>The relay is set to I<sub>s</sub> = 1.0 A, standard inverse, TMS 0.1, with a high-set at 8 A, 50 ms.</p>
+<ol class="steps">
+<li><b>Expected times:</b> at 2 A, <span class="eq">0.1 × 0.14 / (2<sup>0.02</sup> − 1) = 1.003 s</span>. At 5 A, 0.428 s. At 10 A, 0.297 s, but only with the high-set blocked, because 10 A is above its 8 A setting.</li>
+<li><b>Measured at 2 A:</b> 1.021 s. Error <span class="eq">(1.021 − 1.003) / 1.003 = +1.8%</span>, inside ±5%. Pass.</li>
+<li><b>At 10 A with the high-set still on,</b> the relay trips in about 50 ms. That is not a curve failure. It is the high-set doing its job, and the reason to block it for this test.</li>
+<li><b>Mystery relay:</b> suppose you measure 2.70 s at 2× and 0.300 s at 10×. The ratio is 9.0, so the curve is very inverse. At 10× a VI curve with TMS 1 gives 13.5 / 9 = 1.5 s, so <span class="eq">TMS = 0.300 / 1.5 = 0.2</span>.</li>
+</ol>
+
+<h2 id="sim">Virtual test set</h2>
+<p>Start with the practice relay, whose settings are shown. Prepare the test block first, then run the four tests. When you are confident, switch to the mystery relay and find its settings using only your test set.</p>
+<div class="sim">
+<span class="lb" id="mdl" style="font-size:13px;color:var(--mut)">Relay</span><div class="seg" id="md" role="group" aria-labelledby="mdl"><button data-m="p" class="on" aria-pressed="true">Practice relay (settings shown)</button><button data-m="m" aria-pressed="false">Mystery relay (find the settings)</button></div>
+
+<div class="panel"><h3>1 · Test block</h3><div class="row">
+<button class="sw" id="tl"><b>Trip link</b><span></span></button>
+<button class="sw" id="tp"><b>Test plug</b><span></span></button>
+<button class="sw" id="hb"><b>High-set I&gt;&gt;</b><span></span></button>
+</div></div>
+
+<div class="panel"><h3>2 · Test set</h3>
+<div class="row tb"><label for="iv" style="font-size:15px">Current</label><input class="num" id="iv" type="number" min="0" max="40" step="0.01" value="0.80"><span>A</span>
+<button class="pri" id="inj">Inject (step)</button><button id="rup">Ramp up</button><button id="rdn">Ramp down</button><button id="stp">Stop</button></div>
+<div class="row" style="font-size:14px;color:var(--mut)"><label>Clock <select id="spd" style="padding:4px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg);font:inherit"><option value="1">real time</option><option value="10">10× faster</option></select></label></div>
+<div class="disp"><div><small>Output</small><b id="dI">OFF</b></div><div><small>Timer</small><b id="dT">0.000 s</b></div><div><small>Binary input (trip contact)</small><b id="dB">open</b></div></div>
+</div>
+
+<div class="panel"><h3>3 · Relay under test</h3><div class="relay">
+<table class="set" id="st"></table>
+<div class="leds"><span class="led" id="lS"><i></i>Start</span><span class="led" id="lT"><i></i>Trip I&gt;</span><span class="led" id="lH"><i></i>Trip I&gt;&gt;</span></div>
+</div></div>
+
+<div class="msg hide" id="msg" aria-live="polite"></div>
+
+<div class="panel" style="overflow-x:auto"><h3>Results</h3><table class="res" style="min-width:520px"><thead><tr><th>#</th><th>Test</th><th>Current</th><th>Result</th><th id="hx">Expected</th><th id="he">Check</th></tr></thead><tbody id="rs"></tbody></table></div>
+
+<div class="panel hide" id="mq"><h3>Your answer</h3><div class="ans">
+<div><label for="aIs">I<sub>s</sub> (A)</label><input id="aIs" type="number" step="0.05"></div>
+<div><label for="aC">Curve</label><select id="aC"><option value="">choose</option><option>SI</option><option>VI</option><option>EI</option></select></div>
+<div><label for="aT">TMS</label><input id="aT" type="number" step="0.05"></div>
+<div><label for="aH">I&gt;&gt; (A)</label><input id="aH" type="number" step="0.5"></div>
+</div><div class="row tb" style="margin-top:10px"><button class="pri" id="chk">Check my answer</button><button id="nw">New mystery relay</button></div><div id="fb"></div></div>
+
+<div class="row tb" style="margin-top:12px"><button id="fin">Finish test and restore</button></div>
+</div>
+
+<h2>After the test: put everything back</h2>
+<ol class="steps">
+<li>Undo every temporary setting change, such as the blocked high-set, and compare the relay’s settings with the approved setting sheet.</li>
+<li>Remove the test plug, so the CT circuit runs through the relay again.</li>
+<li>Close the trip links, and check that no trip or alarm is standing before you do.</li>
+<li>Check the relay sees load current with the expected values, and record the results.</li>
+</ol>
+
+<h2>Common mistakes</h2>
+<ul>
+<li><b>Trip links left closed</b> during testing, so a live feeder or a busbar is tripped.</li>
+<li><b>Timing the wrong element:</b> the high-set operates at high multiples and the tester records it as the IDMT time.</li>
+<li><b>Using the trip contact for a pickup ramp,</b> so the “pickup” recorded is really a long IDMT time.</li>
+<li><b>Ramping too fast</b>, so the recorded pickup is too high because the relay needs a few tens of milliseconds to start.</li>
+<li><b>Leaving a test setting in the relay,</b> such as a blocked element or a changed TMS. This is one of the most common causes of later mal-operation.</li>
+<li><b>Injecting 5 A into a 1 A input</b>, or testing against the wrong nominal current. Check the relay’s rated current before the first shot.</li>
+</ul>
+
+<h2>Check yourself</h2>
+<details><summary>1. Why do you short the CT secondary before connecting the test set on a live circuit?</summary><p>Because a CT on load must never see an open circuit. Its secondary voltage would rise to thousands of volts, endangering people and destroying insulation. The test plug makes the short first, then disconnects the relay from the CT.</p></details>
+<details><summary>2. You ramp the current to find pickup and the relay trips after 12 seconds. What went wrong?</summary><p>The ramp was watching the trip contact instead of the start output. Just above pickup the IDMT time is very long, so the trip says nothing about the pickup value.</p></details>
+<details><summary>3. At 10× I<sub>s</sub> the relay trips in 45 ms, far faster than the curve. Is the relay faulty?</summary><p>Probably not. The high-set (I&gt;&gt;) element is operating. Block it temporarily to test the curve, and remember to restore it.</p></details>
+<details><summary>4. Trip times are 2.70 s at 2× and 0.30 s at 10×. Which curve and TMS?</summary><p>Ratio 9.0, so very inverse. TMS = 0.30 / 1.5 = 0.2.</p></details>
+<details><summary>5. The expected time is 0.428 s and you measure 0.455 s. Pass or fail at ±5% or ±40 ms?</summary><p>Error 0.027 s, which is 6.3% but less than 40 ms. The larger limit (40 ms) applies, so it passes.</p></details>
+
+<div class="box tip"><span class="t">Limits of this model</span>One current input; no voltage or directional element. The relay starts at its setting with a small random error and resets at 95% of pickup; the IDMT element integrates while the current is above pickup; the high-set operates 50 ms after its pickup. Relay operating time, contact bounce, test-set accuracy and CT behaviour are not modelled. The ramp moves in steps of 0.01 A every 100 ms.</div>
+<div class="nextprev"><a class="btn o" href="/lessons/distance-protection">← Previous: Distance protection</a><a class="btn o" href="/lessons/idmt-curves#calculator">IDMT calculator</a><a class="btn o" href="/">All lessons</a></div>
+</main><div id="ft"></div><script src="../site.js"></script>
+<script>
+const $=i=>document.getElementById(i),C={SI:[0.14,0.02],VI:[13.5,1],EI:[80,2]},rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const curveT=(c,M,T)=>M<=1?Infinity:T*C[c][0]/(Math.pow(M,C[c][1])-1);
+let mode='p',R,TB,X,res=[],last=0;
+function relay(m){const r=m==='p'?{Is:1,c:'SI',T:0.1,H:8}:{Is:pick([0.5,0.6,0.7,0.8,0.9,1,1.1,1.2]),c:pick(['SI','VI','EI']),T:pick([0.05,0.1,0.15,0.2,0.25,0.3,0.4]),H:0};
+if(m!=='p')r.H=Math.round(r.Is*pick([5,6,7,8])*2)/2;r.pe=rnd(-.015,.015);r.te=rnd(-.02,.02);r.he=rnd(-.02,.02);return r}
+function reset(){TB={tl:true,tp:false,hb:false,done:false};X={on:false,I:0,mode:'',t:0,st:false,integ:0,ht:0,trip:'',tick:0,tripped:false};res=[];$('rs').innerHTML='';msg('');$('fb').innerHTML='';
+['aIs','aC','aT','aH'].forEach(i=>$(i).value='');settings();ui()}
+function setMode(m){mode=m;R=relay(m);document.querySelectorAll('#md button').forEach(b=>{b.classList.toggle('on',b.dataset.m===m);b.setAttribute('aria-pressed',b.dataset.m===m)});
+$('mq').classList.toggle('hide',m!=='m');$('hx').textContent=m==='p'?'Expected':'';$('he').textContent=m==='p'?'Check':'';reset()}
+const pk=()=>R.Is*(1+R.pe),dp=()=>0.95*pk();
+function msg(t,kind){const e=$('msg');e.classList.toggle('hide',!t);e.textContent=t||'';e.style.background=kind==='bad'?'var(--warn-bg)':kind==='ok'?'var(--ok-bg)':'var(--info-bg)'}
+function ui(){const sw=(id,ok,txt)=>{$(id).className='sw '+(ok?'ok':'bad');$(id).querySelector('span').textContent=txt};
+sw('tl',TB.done?TB.tl:!TB.tl,TB.tl?'closed: in service':'open: isolated');sw('tp',TB.done?!TB.tp:TB.tp,TB.tp?'inserted: CT shorted, test set connected':'not inserted');sw('hb',true,TB.hb?'blocked for testing':'in service');$('hb').className='sw '+(TB.hb?'bad':'ok');
+ui2()};function settings(){$('st').innerHTML=mode==='p'?`<tr><td>Current input</td><td>1 A</td></tr><tr><td>I&gt; pickup I<sub>s</sub></td><td>${R.Is.toFixed(2)} A</td></tr><tr><td>Curve</td><td>IEC ${R.c}</td></tr><tr><td>TMS</td><td>${R.T}</td></tr><tr><td>I&gt;&gt; pickup</td><td>${R.H} A, 50 ms</td></tr>`:`<tr><td>Current input</td><td>1 A</td></tr><tr><td>Settings</td><td>hidden: find them by testing</td></tr>`}
+function ui2(){$('dI').textContent=X.on?X.I.toFixed(2)+' A':'OFF';$('dT').textContent=(X.t/1000).toFixed(3)+' s';$('dB').textContent=X.trip?'closed':'open';
+$('lS').className='led'+(X.st?' y':'');$('lT').className='led'+(X.trip==='I>'?' r':'');$('lH').className='led'+(X.trip==='I>>'?' r':'');
+['inj','rup','rdn'].forEach(i=>$(i).disabled=X.on&&i!=='rdn');$('rdn').disabled=!(X.on&&X.st&&X.mode!=='rdn')}
+function addRes(test,I,result,exp,ok){res.push(1);const tr=document.createElement('tr');tr.innerHTML=`<td>${res.length}</td><td>${test}</td><td>${I}</td><td>${result}</td><td>${mode==='p'?exp:''}</td><td>${mode==='p'&&ok!==undefined?`<span class="${ok?'p':'f'}">${ok?'pass':'fail'}</span>`:''}</td>`;$('rs').appendChild(tr)}
+function canInject(){if(!TB.tp){msg('Insert the test plug first. It short-circuits the CT secondary and connects your test set to the relay.','bad');return false}
+if(TB.done){msg('The test is finished and the relay is back in service.','bad');return false}return true}
+function startOut(m,I){X={on:true,I,mode:m,t:0,st:false,integ:0,ht:0,trip:'',tick:0,tripped:false};msg('');ui()}
+function stopOut(reason){if(!X.on)return;const I=X.I;X.on=false;
+if(reason==='stop'&&X.mode==='step')addRes('Step',I.toFixed(2)+' A','no trip, stopped after '+(X.t/1000).toFixed(2)+' s',expTxt(I),undefined);
+X.I=0;X.st=false;X.integ=0;X.ht=0;X.mode='';ui()}
+function expT(I){if(!TB.hb&&I>=R.H)return{t:0.05,e:'I>>'};const t=curveT(R.c,I/R.Is,R.T);return{t,e:'I>'}}
+function expTxt(I){const e=expT(I);return isFinite(e.t)?e.t.toFixed(3)+' s ('+e.e+')':'no trip'}
+function onTrip(el){X.trip=el;const I=X.I,t=X.t/1000;
+if(X.mode==='step'){const e=expT(I),ok=e.e===el&&Math.abs(t-e.t)<=Math.max(0.05*e.t,0.04);addRes('Step',I.toFixed(2)+' A',`trip ${el} after ${t.toFixed(3)} s`,expTxt(I),ok)}
+else addRes(X.mode==='rup'?'Ramp up':'Ramp down',I.toFixed(2)+' A',`trip ${el} after ${t.toFixed(3)} s`,'',undefined);
+if(TB.tl)msg('The trip link was closed: you have just tripped the real breaker, and the feeder is off. Open the trip link before injecting.','bad');
+else if(mode==='p'&&X.mode==='rup')msg('The relay tripped during the ramp. For a pickup test the ramp should stop at the start output, not run on to a trip.','bad');
+X.on=false;X.I=0;X.st=false;X.integ=0;X.ht=0;X.mode='';ui()}
+function sim(dt){if(!X.on){return}X.t+=dt;
+if(X.mode==='rup'||X.mode==='rdn'){X.tick+=dt;while(X.tick>=100){X.tick-=100;X.I=Math.max(0,Math.round((X.I+(X.mode==='rup'?0.01:-0.01))*100)/100)}}
+if(!X.st&&X.I>=pk()){X.st=true;if(X.mode==='rup'){X.mode='hold';addRes('Pickup (ramp up)',X.I.toFixed(2)+' A','start operated',R.Is.toFixed(2)+' A ±5%',Math.abs(X.I/R.Is-1)<=0.05);msg('Start operated: the ramp stopped and the output holds this value. Press Ramp down for the drop-off test, or Stop.','ok')}}
+if(X.st&&X.I<dp()){X.st=false;X.integ=0;if(X.mode==='rdn'){addRes('Drop-off (ramp down)',X.I.toFixed(2)+' A',`start reset, ratio ${(X.I/pk()).toFixed(2)}`,'about 0.95 × pickup',Math.abs(X.I/pk()-0.95)<=0.03);msg('Start reset: drop-off found. Press Stop to switch the output off.','ok');X.mode='hold'}}
+if(X.st&&X.I>R.Is){const t=curveT(R.c,X.I/R.Is,R.T)*(1+R.te);X.integ+=dt/1000/t;if(X.integ>=1){onTrip('I>');return}}
+if(!TB.hb&&X.I>=R.H*(1+R.he)){X.ht+=dt;if(X.ht>=50){onTrip('I>>');return}}else X.ht=0;
+if(X.t>60000){msg('No trip after 60 s, output switched off.','');stopOut('stop')}}
+function frame(ts){const dt=last?Math.min(100,ts-last):0;last=ts;let n=Math.round(dt*+$('spd').value);while(n-->0&&X.on)sim(1);if(X.on||$('dI').textContent!=='OFF')ui();requestAnimationFrame(frame)}
+$('inj').onclick=()=>{if(!canInject())return;const I=+$('iv').value;if(!(I>0&&I<=40)){msg('Enter a current between 0 and 40 A.','bad');return}startOut('step',I)};
+$('rup').onclick=()=>{if(!canInject())return;startOut('rup',Math.max(0,+$('iv').value));msg('Ramping up 0.01 A every 100 ms. The ramp stops when the start output operates.','')};
+$('rdn').onclick=()=>{X.mode='rdn';X.tick=0;msg('Ramping down 0.01 A every 100 ms until the start output resets.','');ui()};
+$('stp').onclick=()=>stopOut('stop');
+$('tl').onclick=()=>{TB.tl=!TB.tl;ui()};$('tp').onclick=()=>{if(X.on){msg('Switch the output off before you remove or insert the test plug.','bad');return}TB.tp=!TB.tp;ui()};$('hb').onclick=()=>{TB.hb=!TB.hb;ui()};
+$('fin').onclick=()=>{stopOut('');const p=[];if(TB.hb)p.push('the high-set is still blocked');if(TB.tp)p.push('the test plug is still in');if(!TB.tl)p.push('the trip link is still open');
+if(p.length)msg('Not ready to leave: '+p.join(', ')+'.','bad');else{TB.done=true;msg('Relay restored: high-set back in service, test plug out, trip link closed. Well done.','ok')}ui()};
+$('chk').onclick=()=>{const a={Is:+$('aIs').value,c:$('aC').value,T:+$('aT').value,H:+$('aH').value},ok={Is:Math.abs(a.Is/R.Is-1)<=0.04,c:a.c===R.c,T:Math.abs(a.T-R.T)<=0.026,H:Math.abs(a.H/R.H-1)<=0.05};
+const n=Object.values(ok).filter(Boolean).length,li=(k,t)=>`<li>${ok[k]?'✓':'✗'} ${t}</li>`;
+$('fb').innerHTML=`<div class="msg" style="background:${n===4?'var(--ok-bg)':'var(--warn-bg)'}">${n===4?`All four correct: I<sub>s</sub> ${R.Is} A, ${R.c}, TMS ${R.T}, I&gt;&gt; ${R.H} A.`:n+' of 4 correct. Keep testing.'}<ul style="margin:6px 0 0">${li('Is','Pickup I<sub>s</sub>')+li('c','Curve')+li('T','TMS')+li('H','High-set I&gt;&gt;')}</ul></div>`};
+$('nw').onclick=()=>setMode('m');
+document.querySelectorAll('#md button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+setMode('p');requestAnimationFrame(frame);
+</script></body></html>
