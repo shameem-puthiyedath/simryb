@@ -8,6 +8,7 @@
 .stat{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:14px;color:var(--mut)}.stat select{padding:5px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit;font-size:14px}.clock{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--fg)}
 .log{margin-top:10px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;font-size:14px;max-height:220px;overflow:auto}.log ol{margin:0;padding-left:0;list-style:none}.log li{padding:3px 0;border-bottom:1px dashed var(--bd)}.log li:last-child{border-bottom:0}.log time{display:inline-block;min-width:70px;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--mut)}
 .leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}.leg>div{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font-size:14px}.leg svg{flex:none}
+.task{margin-top:12px;border:2px solid #2563eb;border-radius:12px;padding:10px 14px;background:var(--bg)}.task .th{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.05em}.task .th i{font-style:normal;letter-spacing:3px;color:#2563eb}.task p{margin:6px 0;font-size:16px}.task .why{background:var(--ok-bg);border:1px solid var(--ok-bd);border-radius:9px;padding:8px 10px;margin:8px 0;font-size:15px}.task button{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:9px;padding:7px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px}
 .live{stroke:#d92d20}.weak{stroke:#d97706}</style></head>
 <body data-root="../"><div id="hd"></div><main class="w"><p class="eyebrow">Lab · Protection and control</p><h1>Protection scheme simulator</h1>
 <p class="lead">A protection relay only decides. The <b>control scheme</b> does the work: DC wiring from the substation battery that carries the relay’s decision to the circuit breaker. This lab lets you operate real scheme examples, drawn with standard IEC symbols, and watch the current flow.</p>
@@ -19,12 +20,12 @@
 <p id="intro" style="margin:2px 0 6px"></p>
 <div class="pane sl"><svg id="sl" viewBox="0 0 720 120" role="img" aria-label="Single-line diagram of the protected circuit"></svg></div>
 <div class="pane"><svg id="dc" role="img" aria-label="DC control schematic"></svg></div>
+<div class="task" id="task" aria-live="polite"></div>
 <div class="acts" id="acts"></div>
 <div class="wi" id="wi"></div>
 <div class="stat"><span>Time since your last action: <span class="clock" id="clk">0 ms</span></span><label>Speed <select id="spd"><option value="0.1">Slow motion (1/10)</option><option value="0.25">1/4</option><option value="1">Real time</option></select></label></div>
 <div class="log" aria-live="polite"><ol id="log"></ol></div>
 </div>
-<div id="try"></div>
 
 <h2>Symbols used</h2>
 <p>Symbols follow the style of IEC 60617, drawn for vertical current paths.</p>
@@ -54,32 +55,42 @@ const EX=[
 intro:'The simplest scheme: when the overcurrent relay decides to trip, its output contact closes and connects the breaker’s trip coil to the battery.',
 rungs:[[NO(RELAY_OP,'−F1','51','relay trip contact'),NO(Q1A,'−Q1','52a','breaker aux. contact'),COIL('y1','−Q1 −Y1','','trip coil')]],
 acts:['fault','reset'],wi:['wire','dc'],
-tryit:['Press <b>Apply fault</b>. Fault current flows through the CT and the 51 relay starts timing.','After 300 ms the 51 contact closes. Current flows from + through the 51 contact, the closed 52a contact and the trip coil to −.','50 ms later the breaker opens. The 52a contact opens with it and switches off the trip-coil current, and the relay resets because the fault current has stopped.','<b>What if:</b> tick <i>Trip-coil wire broken</i>, press <b>Reset</b>, and apply the fault again. The relay operates, but no current can flow and the breaker never opens. Example 4 shows how schemes detect this.']},
+tasks:[{d:'Predict first: when you apply the fault, does the breaker open at once? Then press <b>Apply fault</b> and watch the clock.',ok:s=>SEEN.f1_true&&SEEN.q1_false,w:'No. The 51 relay waited 300 ms (its time setting), then closed its contact. Only then could current reach the trip coil, and the breaker took another 50 ms to open. The relay decides; the trip coil and breaker do the work.'},
+{d:'Press <b>Reset</b>, tick <i>Trip-coil wire broken</i>, then apply the fault again.',ok:s=>S.wire&&S.f1&&S.q1,w:'The relay operated, but the broken wire leaves the path open, so no current flows and the breaker stays closed. Nothing warned you before the fault. Example 4 shows how a scheme watches for this.'},
+{q:'The relay contact can close onto the trip-coil current, but is not rated to break it. Which contact breaks that current?',a:'The 52a contact. It is moved by the breaker mechanism and opens as the breaker opens, so the trip coil is switched off by the breaker itself, not by the relay contact.'}]},
 {id:'close',name:'2. Closing and manual control',lvl:'Beginner',relay:{fn:'51',d:300,txt:'overcurrent relay'},bf:false,
 intro:'An operator opens and closes the breaker with push-buttons. The protection relay contact sits in parallel with the Open button, so either can trip.',
 rungs:[[{par:[[NO(RELAY_OP,'−F1','51','relay trip contact')],[NO(s=>s.pb.s2>0,'−S2','','Open push-button',{pb:1})]]},NO(Q1A,'−Q1','52a','breaker aux. contact'),COIL('y1','−Q1 −Y1','','trip coil')],
 [NO(s=>s.pb.s1>0,'−S1','','Close push-button',{pb:1}),NC(Q1A,'−Q1','52b','breaker aux. contact'),COIL('y2','−Q1 −Y2','','closing coil')]],
 acts:['close','open','fault','reset'],wi:['dc'],
-tryit:['Press <b>Open</b>: current flows through S2, 52a and the trip coil, and the breaker opens.','Press <b>Close</b>: current flows through S1, the now-closed 52b contact and the closing coil. Once the breaker closes, 52b opens and switches the closing coil off.','Press <b>Apply fault</b> and wait for the trip. Then press <b>Close</b> while the fault is still there: the breaker closes onto the fault and the relay trips it again. Example 3 shows how a lockout stops this.']},
+tasks:[{d:'Open the breaker with the <b>Open (S2)</b> push-button.',ok:s=>SEEN.act_open&&!S.q1,w:'S2 completed the trip path: + → S2 → 52a → trip coil → −. The relay contact sits in parallel with S2, so either one can trip the breaker.'},
+{d:'Now close it with <b>Close (S1)</b>. Watch the 52b contact.',ok:s=>SEEN.act_close&&S.q1,w:'52b was closed because the breaker was open, so S1 could reach the closing coil. As soon as the breaker closed, 52b opened and cut the coil off. Closing coils, like trip coils, are only rated for a short pulse.'},
+{d:'Apply a fault, let it trip, then press <b>Close</b> while the fault is still there.',ok:s=>SEEN.cof&&!S.q1,w:'The breaker closed onto the fault and the relay tripped it again 300 ms later. Nothing in this scheme stops that. For a fault inside a transformer that is not acceptable, which is why example 3 adds a lockout.'}]},
 {id:'lockout',name:'3. Lockout relay 86',lvl:'Beginner',relay:{fn:'87T',d:30,txt:'transformer differential relay'},bf:false,
 intro:'A transformer differential relay (87T) trips through a hand-reset lockout relay (86). The lockout trips the breaker and blocks closing until someone resets it by hand.',
 rungs:[[NO(RELAY_OP,'−F1','87T','differential trip contact'),COIL('k86','−K86','86','lockout relay (hand reset)',{hand:1})],
 [NO(s=>s.k86,'−K86','86','lockout contact'),NO(Q1A,'−Q1','52a','breaker aux. contact'),COIL('y1','−Q1 −Y1','','trip coil')],
 [NO(s=>s.pb.s1>0,'−S1','','Close push-button',{pb:1}),NC(s=>s.k86,'−K86','86','lockout contact (blocks close)'),NC(Q1A,'−Q1','52b','breaker aux. contact'),COIL('y2','−Q1 −Y2','','closing coil')]],
 acts:['close','fault','clear','r86','reset'],wi:['dc'],
-tryit:['Press <b>Apply fault</b> (a fault inside the transformer). The 87T contact closes after 30 ms and energises the 86 coil, which latches.','The 86 contact in the second path closes and trips the breaker. The 86 contact in the third path opens.','Press <b>Close</b>: nothing happens, because the open 86 contact blocks the closing coil.','Press <b>Remove fault</b> (the transformer is repaired), then <b>Reset 86</b> by hand, then <b>Close</b>. Now the breaker closes.']},
+tasks:[{d:'Press <b>Apply fault</b>: a fault inside the transformer.',ok:s=>SEEN.k86_true&&!S.q1,w:'The 87T contact closed after 30 ms, but it does not trip the breaker directly. It operates the lockout relay 86, which latches, and the 86 contact trips the breaker.'},
+{d:'The transformer has been repaired: press <b>Remove fault</b>, then try <b>Close</b>.',ok:s=>SEEN.blocked,w:'Nothing happens. The 86 contact in the closing path is still open, because the lockout stays latched after the fault has gone. Someone has to inspect the plant and reset it on purpose.'},
+{d:'Press <b>Reset 86 (by hand)</b>, then <b>Close</b>.',ok:s=>SEEN.act_r86&&!S.k86&&S.q1,w:'With the 86 reset, its contact in the closing path closes again and the breaker can be closed. The rule “inspect before re-energising” is built into the wiring.'}]},
 {id:'tcs',name:'4. Trip circuit supervision',lvl:'Intermediate',relay:{fn:'51',d:300,txt:'overcurrent relay'},bf:false,
 intro:'A lamp and a series resistor are connected across the relay contact. A small current flows through the lamp, the 52a contact and the trip coil all the time: enough to light the lamp, far too little to trip the breaker.',
 rungs:[[{par:[[NO(RELAY_OP,'−F1','51','relay trip contact')],[LAMP('h1','−H1','“trip circuit healthy” lamp'),RES('−R1','series resistor')]]},NO(Q1A,'−Q1','52a','breaker aux. contact'),COIL('y1','−Q1 −Y1','','trip coil')]],
 acts:['fault','clear','reset'],wi:['wire','dc'],
-tryit:['With the breaker closed, the lamp is lit: the trip circuit is complete (the path is shown in amber because only a small current flows).','Tick <i>Trip-coil wire broken</i>: the lamp goes out. In a real substation this raises an alarm long before the next fault.','Untick it and press <b>Apply fault</b>. When the relay contact closes it bypasses the lamp, the full current flows through the trip coil and the breaker opens.','Once the breaker is open, 52a is open and the lamp stays off. This simple scheme only supervises the trip circuit while the breaker is closed; fuller schemes add a path through 52b.']},
+tasks:[{d:'The lamp is lit and nothing is happening. Tick <i>Trip-coil wire broken</i> and watch the lamp.',ok:s=>S.wire&&!S.lit.h1,w:'The lamp went out. Its small current also flows through 52a and the trip coil, so a lit lamp proves the whole trip circuit is complete, all day, every day.'},
+{d:'Untick the broken wire, then press <b>Apply fault</b>.',ok:s=>!S.wire&&!S.q1&&SEEN.f1_true,w:'The relay contact short-circuited the lamp and resistor, so the full current reached the trip coil. The resistor is what keeps the supervision current too small to trip the breaker by itself.'},
+{q:'The breaker is now open and the lamp is off. Is the trip circuit faulty?',a:'No. 52a is open because the breaker is open, and that breaks the supervision path. This simple scheme only watches the trip circuit while the breaker is closed. Fuller schemes add a second path through 52b so it is watched in both positions.'}]},
 {id:'bf',name:'5. Breaker failure (50BF)',lvl:'Intermediate',relay:{fn:'51',d:300,txt:'overcurrent relay'},bf:true,
 intro:'When the relay trips breaker Q1 it also starts a breaker-failure timer, but only while fault current is still flowing. If Q1 has not cleared the fault when the timer runs out, the upstream breaker Q0 is tripped.',
 rungs:[[NO(RELAY_OP,'−F1','51','relay trip contact'),NO(Q1A,'−Q1','52a','breaker aux. contact'),COIL('y1','−Q1 −Y1','','trip coil')],
 [NO(RELAY_OP,'−F1','51','relay trip contact (2nd)'),NO(s=>s.cur,'−F3','50BF','current check'),COIL('kt','−K3','62','breaker-failure timer')],
 [NO(s=>s.ktd,'−K3','62','timer contact, delayed',{delay:1}),NO(Q0A,'−Q0','52a','upstream aux. contact'),COIL('y0','−Q0 −Y1','','upstream trip coil')]],
 acts:['fault','reset'],wi:['stuck','dc'],
-tryit:['Press <b>Apply fault</b>. The relay trips Q1 after 300 ms and at the same moment starts the 150 ms timer. Q1 opens 50 ms later, the current check drops out and the timer stops: nothing more happens.','Press <b>Reset</b>, tick <i>Breaker Q1 stuck</i>, and apply the fault again.','Q1 does not open, so current keeps flowing and the timer runs out. Its delayed contact closes and trips Q0. The fault is cleared, but everything fed from the busbar is lost.','The timer must be longer than the breaker opening time plus the current check’s reset time, with a margin, or it would trip Q0 even when Q1 works.']}
+tasks:[{d:'Press <b>Apply fault</b> and watch the breaker-failure timer in the second path.',ok:s=>SEEN.kt_true&&SEEN.kt_false&&!S.q1&&S.q0,w:'The timer started with the trip, then stopped 50 ms later when Q1 opened and the current check dropped out. Breaker failure only acts if current is still flowing when the timer runs out.'},
+{d:'Press <b>Reset</b>, tick <i>Breaker Q1 stuck</i>, then apply the fault again.',ok:s=>S.stuck&&!S.q0,w:'Q1 did not open, current kept flowing, and after 150 ms the timer tripped the upstream breaker Q0. The fault was still cleared, but everything on the busbar lost supply.'},
+{q:'Why is the timer set to 150 ms and not 20 ms?',a:'It has to be longer than a healthy breaker’s opening time (50 ms here) plus the time for the current check to reset, with margin. Set it too short and a healthy, slightly slow breaker would trip the whole busbar.'}]}
 ];
 /* ---------- state ---------- */
 let ex=EX[0],S,log=[],tAct=0,last=0,prevKey='';
@@ -108,7 +119,8 @@ const EVN=[['cur',v=>v?'Fault current flows':'Fault current stops'],['f1',v=>v?`
 let pv={};function snap(){return{cur:S.cur,f1:S.f1,k86:S.k86,y1:S.en.y1===1,y2:S.en.y2===1,q1:S.q1,kt:S.en.kt===1,ktd:S.ktd,y0:S.en.y0===1,q0:S.q0,h1:!!S.lit.h1}}
 function openIn(id){const out=[];function w(list){for(const e of list){if(e.par){const ok=e.par.map(b=>ev(b).ok);if(!ok.some(Boolean))e.par.forEach(w)}else if(!closed(e))out.push(e.t==='coil'?'broken wire at '+e.tag:e.tag+(e.fn?' · '+e.fn:''))}}const r=ex.rungs.find(r=>JSON.stringify(r,(k,v)=>typeof v==='function'?undefined:v).includes('"id":"'+id+'"'));if(r)w(r);return S.dc?(out.join(', ')||'?'):'the DC supply is off'}
 function blocked(id,what){if(S.en[id]!==1)addLog(`${what} not energised: ${S.dc?'open contact in its path: ':''}${openIn(id)}`)}
-function events(){const n=snap();if(n.f1&&!pv.f1&&pv.f1!==undefined)S.chk={id:'y1',n:5};for(const[k,f]of EVN){if(n[k]!==pv[k]&&pv[k]!==undefined&&used(k)){const m=f(n[k]);if(m)addLog(m)}}pv=n}
+let SEEN={},TI=0,TD=false,TA=false;
+function events(){const n=snap();for(const k in n)if(n[k]!==pv[k]&&pv[k]!==undefined){SEEN[k+'_'+n[k]]=true;if(k==='q1'&&n[k]&&S.fault)SEEN.cof=true}if(n.f1&&!pv.f1&&pv.f1!==undefined)S.chk={id:'y1',n:5};for(const[k,f]of EVN){if(n[k]!==pv[k]&&pv[k]!==undefined&&used(k)){const m=f(n[k]);if(m)addLog(m)}}pv=n}
 function hasId(id){return JSON.stringify(ex.rungs,(k,v)=>typeof v==='function'?undefined:v).includes('"id":"'+id+'"')}
 function used(k){const ids=new Set;ex.rungs.flat(9).forEach(function w(e){if(e.par)e.par.flat().forEach(w);else if(e.id)ids.add(e.id)});
 return['cur','f1','q1'].includes(k)||(k==='k86'&&ids.has('k86'))||(k==='y1')||(k==='y2'&&ids.has('y2'))||((k==='kt'||k==='ktd'||k==='y0'||k==='q0')&&ex.bf)||(k==='h1'&&ids.has('h1'))}
@@ -118,15 +130,20 @@ const ACT={fault:['Apply fault','dan',()=>{S.fault=true;return'Fault applied'}],
 close:['Close (S1)','pri',()=>{S.pb.s1=250;return'Close push-button S1 pressed'}],open:['Open (S2)','',()=>{S.pb.s2=250;return'Open push-button S2 pressed'}],
 r86:['Reset 86 (by hand)','',()=>{if(S.en.k86===1)return'86 cannot reset while its coil is energised';S.k86=false;return'86 reset by hand'}],reset:['Reset','',()=>{start(false);return null}]};
 const WI={wire:['Trip-coil wire broken','wire'],dc:['DC supply off','dc'],stuck:['Breaker Q1 stuck (fails to open)','stuck']};
-function doAct(k){const m=ACT[k][2]();if(m){tAct=0;addLog(m,1)}}
-function start(clearLog=true){const keep=S?{wire:S.wire,stuck:S.stuck}:{};S=fresh();if(!clearLog){S.wire=keep.wire||false;S.stuck=keep.stuck||false}S.dc=!($('w-dc')&&$('w-dc').checked);tAct=0;log=[];solve();$('log').innerHTML=`<li><time>—</time>Ready. Breaker closed, no fault${S.lit.h1?', supervision lamp lit':''}.</li>`;pv=snap();prevKey=''}
+function doAct(k){SEEN['act_'+k]=true;if(k==='close'&&S.k86&&!S.fault)SEEN.blocked=true;const m=ACT[k][2]();if(m){tAct=0;addLog(m,1)}}
+function start(clearLog=true){const keep=S?{wire:S.wire,stuck:S.stuck}:{};S=fresh();if(!clearLog){S.wire=keep.wire||false;S.stuck=keep.stuck||false}S.dc=!($('w-dc')&&$('w-dc').checked);tAct=0;log=[];SEEN={};solve();$('log').innerHTML=`<li><time>—</time>Ready. Breaker closed, no fault${S.lit.h1?', supervision lamp lit':''}.</li>`;pv=snap();prevKey=''}
 function pick(i){ex=EX[i];document.querySelectorAll('#exs button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});
 $('intro').textContent=ex.intro;$('acts').innerHTML=ex.acts.map(k=>`<button class="${ACT[k][1]}" data-a="${k}">${ACT[k][0]}</button>`).join('');
 $('wi').innerHTML='<b>What if…</b>'+ex.wi.map(k=>`<label><input type="checkbox" id="w-${k}"> ${WI[k][0]}</label>`).join('');
-$('try').innerHTML=`<h2>Try this</h2><ol>${ex.tryit.map(t=>`<li>${t}</li>`).join('')}</ol>`;
+TI=0;TD=false;TA=false;
 document.querySelectorAll('#acts button').forEach(b=>b.onclick=()=>doAct(b.dataset.a));
 ex.wi.forEach(k=>$('w-'+k).onchange=e=>{S[WI[k][1]]=k==='dc'?!e.target.checked:e.target.checked;tAct=0;addLog(WI[k][0]+(e.target.checked?': on':': off'),1)});
-S=null;start();draw()}
+S=null;start();draw();renderTask()}
+function renderTask(){const n=ex.tasks.length,el=$('task');
+if(TI>=n){const nx=EX.indexOf(ex)+1;el.innerHTML=`<div class="th">Example done<i>${'●'.repeat(n)}</i></div><p>You have seen the whole idea of this scheme. Press <b>Reset</b> and try your own what-ifs${nx<EX.length?', or move on.':'.'}</p>`+(nx<EX.length?`<button id="tnx">Next example: ${EX[nx].name.replace(/^\d+\. /,'')} →</button>`:'');if(nx<EX.length)$('tnx').onclick=()=>pick(nx);return}
+const t=ex.tasks[TI],q=!!t.q;
+el.innerHTML=`<div class="th">${q?'Think about it':'Task '+(TI+1)+' of '+n}<i>${'●'.repeat(TI)}${'○'.repeat(n-TI)}</i></div><p>${q?t.q:t.d}</p>`+(TD||TA?`<div class="why">${q?'<b>Answer:</b> '+t.a:'<b>✓ What happened:</b> '+t.w}</div><button id="tgo">${TI+1<n?'Next →':'Finish'}</button>`:q?'<button id="tans">Show the answer</button>':'');
+if($('tgo'))$('tgo').onclick=()=>{TI++;TD=false;TA=false;renderTask()};if($('tans'))$('tans').onclick=()=>{TA=true;renderTask()}}
 /* ---------- drawing: symbols (vertical, terminals at y-30 and y+30) ---------- */
 const ln=(x1,y1,x2,y2,c='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${c?` class="${c}"`:''}/>`;
 function sym(e,x,y,st,cls){const c=cls;let g='';const opd=e.op?!!e.op(S):false;
@@ -182,7 +199,7 @@ $('leg').innerHTML=items.map(([e,t])=>`<div><svg width="70" height="70" viewBox=
 `<div><svg width="70" height="70" viewBox="-40 -35 80 70"><g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round">${cb(0,0,false,'')}</g></svg><span>Circuit breaker (single-line, open)</span></div>`}
 /* ---------- loop ---------- */
 function frame(ts){const dt=last?Math.min(100,ts-last):0;last=ts;const sp=+$('spd').value;let ms=Math.round(dt*sp+(frame.r||0));frame.r=(dt*sp+(frame.r||0))-ms;if(ms>0)step(Math.min(ms,200));
-$('clk').textContent=tAct+' ms';const key=JSON.stringify([snap(),S.wire,S.stuck,S.dc,S.fault,S.pb,[...S.live].length,[...S.weakLive].length]);if(key!==prevKey){prevKey=key;draw()}requestAnimationFrame(frame)}
+$('clk').textContent=tAct+' ms';const key=JSON.stringify([snap(),S.wire,S.stuck,S.dc,S.fault,S.pb,[...S.live].length,[...S.weakLive].length]);if(key!==prevKey){prevKey=key;draw()}const ct=ex.tasks[TI];if(ct&&ct.ok&&!TD&&ct.ok(S)){TD=true;renderTask()}requestAnimationFrame(frame)}
 $('exs').innerHTML=EX.map((e,i)=>`<button role="tab" data-i="${i}">${e.name}<small>${e.lvl}</small></button>`).join('');
 document.querySelectorAll('#exs button').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
 if(RM.matches)$('spd').value='1';legend();pick(0);requestAnimationFrame(frame);

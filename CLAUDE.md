@@ -3,10 +3,10 @@
 Static website (plain HTML, CSS, JS, no build step) about power system protection and control. Hosted on Cloudflare, deployed automatically from the `main` branch of this repository. Domain: simryb.com.
 
 ## Structure
-- `index.html`: home page with a card for each lesson
+- `index.html`: home page. Lessons are grouped by what protection does: 1 · Measure (CT, VT), 2 · Decide (relays), 3 · Act (control schemes), then a Calculators section (`/#tools`). Each card gives the question the page answers and what is inside.
 - `lessons/*.html`: one file per lesson
-- `tools/*.html`: one file per calculator, listed in the Tools section of `index.html` (`/#tools`)
-- `labs/*.html`: interactive simulators (such as the protection scheme simulator), also listed in the Tools section
+- `tools/*.html`: one file per calculator, listed in the Calculators section of `index.html` (`/#tools`)
+- `labs/*.html`: interactive simulators (such as the protection scheme simulator), listed under the step they belong to
 - `style.css`, `site.js`: shared styling, and the header, footer and site name (the name is set only in `site.js`)
 - `sitemap.xml`, `robots.txt`, favicon and logo files at the top level
 - `.github/search-console/`: Search Console automation (sitemap submit, index status, weekly report), run by `.github/workflows/search-console.yml`. `.assetsignore` keeps `.github` off the live site.
