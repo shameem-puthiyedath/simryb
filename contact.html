@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contact: enquiries, suggestions and comments</title>
+<meta name="description" content="Contact SimRYB with questions about the power system protection lessons, ideas for new topics or simulators, or corrections."><link rel="canonical" href="https://simryb.com/contact"><link rel="stylesheet" href="style.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>.ct{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;margin:18px 0}.ct .who{font-size:20px;font-weight:700;margin:0 0 2px}.ct .mail{font-size:18px;overflow-wrap:anywhere}@media(max-width:420px){.ct .mail{font-size:15.5px}}.ct .mail a{color:var(--b);font-weight:600}
+.subj{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}</style></head>
+<body data-root=""><div id="hd"></div><main class="w">
+<p class="eyebrow">Contact</p><h1>Questions, ideas and corrections</h1>
+<p class="lead">SimRYB is written and looked after by one engineer. If something in a lesson is unclear, you have an idea for a new topic or simulator, or you have spotted a mistake, please get in touch.</p>
+<div class="ct">
+<p class="who">Shameem</p>
+<p class="mail" id="mail"><noscript>shameemputhiyedath [at] gmail [dot] com</noscript></p>
+<div class="subj" id="subj"></div>
+</div>
+<h2>To help me reply quickly</h2>
+<ul>
+<li>Say which page you are writing about, and which section or simulator.</li>
+<li>For a mistake, say what the page says and what you think it should say. A reference or a worked number helps a lot.</li>
+<li>For a new topic, say what you work on and what you would like to be able to do after reading it.</li>
+</ul>
+<div class="nextprev"><a class="btn o" href="/">All lessons</a><a class="btn o" href="/#tools">Tools</a></div>
+</main><div id="ft"></div><script src="site.js"></script>
+<script>
+const u='shameemputhiyedath',d='gmail.com',e=u+'@'+d,m=s=>'mailto:'+e+'?subject='+encodeURIComponent('SimRYB: '+s);
+document.getElementById('mail').innerHTML=`<a href="mailto:${e}">${e}</a>`;
+document.getElementById('subj').innerHTML=[['Enquiry','Ask a question'],['Suggestion','Suggest a topic'],['Correction','Report a mistake'],['Comment','Send a comment']].map(([s,t],i)=>`<a class="btn${i?' o':''}" href="${m(s)}">${t}</a>`).join('');
+</script></body></html>
